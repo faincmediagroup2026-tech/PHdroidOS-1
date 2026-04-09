@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PHDroidOS v1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Exo 2',sans-serif;background:#060610;display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;}
+/* ── wrapper + hardware buttons ── */
+.wrap{position:relative;display:flex;align-items:center;}
+.side-l,.side-r{display:flex;flex-direction:column;gap:6px;z-index:10;}
+.vbtn{width:6px;height:44px;background:linear-gradient(180deg,#222233,#1a1a28);border-radius:3px 0 0 3px;cursor:pointer;transition:filter .15s;}
+.vbtn:active{filter:brightness(1.8);}
+.pwrbtn{width:6px;height:64px;background:linear-gradient(180deg,#222233,#1a1a28);border-radius:0 3px 3px 0;cursor:pointer;transition:filter .15s;}
+.pwrbtn:active{filter:brightness(1.8);}
+/* ── shell ── */
+.shell{position:relative;width:370px;height:780px;background:#0e0e1c;border-radius:44px;border:2px solid #252535;box-shadow:0 0 0 7px #07070f,0 0 0 8.5px rgba(255,255,255,.06),0 40px 80px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden;flex-shrink:0;}
+/* ── screen system ── all off by default, JS controls via display ── */
+.pg,.apg{position:absolute;top:0;left:0;right:0;bottom:46px;display:none;flex-direction:column;}
+.apg{z-index:50;}
+/* ── notch ── */
+.ntch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:28px;background:#07070f;border-radius:0 0 18px 18px;z-index:999;display:flex;align-items:center;justify-content:center;gap:5px;}
+.nc{width:9px;height:9px;background:#18182a;border-radius:50%;}
+.nsp{width:34px;height:3px;background:#18182a;border-radius:2px;}
+/* ── status bar ── */
+.sb{position:absolute;top:0;left:0;right:0;height:40px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 5px;z-index:200;pointer-events:none;font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;}
+/* ── BOOT ── */
+#boot{background:#000;align-items:center;justify-content:center;}
+.bwrap{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.bsun{width:68px;height:68px;animation:sunG 1s ease-in-out infinite alternate;}
+@keyframes sunG{from{filter:drop-shadow(0 0 6px #FCD116)}to{filter:drop-shadow(0 0 22px #FCD116)}}
+.btitle{font-size:28px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#0038A8,#FCD116,#CE1126);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.bsub{font-size:10px;color:rgba(255,255,255,.3);letter-spacing:3px;font-family:'Share Tech Mono',monospace;}
+.bbar{width:130px;height:2px;background:rgba(255,255,255,.08);border-radius:1px;margin-top:14px;overflow:hidden;}
+.bfill{height:100%;width:0%;background:linear-gradient(90deg,#0038A8,#FCD116);border-radius:1px;}
+/* ── LOCK ── */
+#lock{background:linear-gradient(180deg,rgba(0,5,20,.75),rgba(0,0,0,.15) 40%,rgba(0,0,0,.8)),url('https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=380&q=80') center/cover;color:#fff;align-items:center;justify-content:space-between;padding:54px 0 40px;cursor:pointer;}
+.ltime{font-size:68px;font-weight:200;letter-spacing:-3px;text-align:center;line-height:1;}
+.ldate{font-size:12px;color:rgba(255,255,255,.7);letter-spacing:2px;text-align:center;margin-top:4px;}
+.lnotif{background:rgba(255,255,255,.12);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:12px 14px;width:86%;display:flex;align-items:center;gap:10px;font-size:12px;}
+.lni{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#0038A8,#0052cc);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.lhint{font-size:11px;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;}
+.lline{width:44px;height:4px;background:rgba(255,255,255,.3);border-radius:2px;margin-top:7px;animation:lp 2s ease-in-out infinite;}
+@keyframes lp{0%,100%{transform:scaleX(1);opacity:.3}50%{transform:scaleX(1.4);opacity:1}}
+/* ── HOME ── */
+#home{background:linear-gradient(150deg,#080f28,#0d0d1a 50%,#170810);padding-top:40px;}
+.hglow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 20% 10%,rgba(0,56,168,.25),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(206,17,38,.15),transparent 55%);}
+.hinner{flex:1;display:flex;flex-direction:column;padding:12px;position:relative;z-index:1;overflow-y:auto;}
+.glbl{font-size:9px;color:rgba(240,244,255,.4);letter-spacing:3px;text-transform:uppercase;font-family:'Share Tech Mono',monospace;}
+.gname{font-size:24px;font-weight:800;color:#f0f4ff;margin-top:2px;}
+.slbl{font-size:8px;letter-spacing:3px;color:rgba(240,244,255,.3);text-transform:uppercase;font-family:'Share Tech Mono',monospace;margin:14px 0 8px;}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.ai{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;}
+.ai:active .aib{transform:scale(.86);}
+.aib{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform .12s;}
+.ail{font-size:9px;color:#f0f4ff;font-weight:500;text-shadow:0 1px 4px rgba(0,0,0,.9);}
+.dock{background:rgba(255,255,255,.06);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.07);padding:8px 20px 20px;display:flex;justify-content:space-around;align-items:center;flex-shrink:0;}
+/* icon colors */
+.c-ph{background:linear-gradient(135deg,#1a6634,#2ea84f);} .c-ms{background:linear-gradient(135deg,#0052cc,#0091ff);}
+.c-ca{background:linear-gradient(135deg,#1c1c30,#2d2d50);border:1px solid rgba(255,255,255,.1);} .c-se{background:linear-gradient(135deg,#3a3a4a,#5a5a72);}
+.c-cl{background:linear-gradient(135deg,#7a1e1e,#cc3030);} .c-wx{background:linear-gradient(135deg,#0a5f8a,#0099cc);}
+.c-mu{background:linear-gradient(135deg,#6b21a8,#a855f7);} .c-br{background:linear-gradient(135deg,#003880,#4a7fff);}
+.c-ga{background:linear-gradient(135deg,#b45309,#f59e0b);} .c-ck{background:linear-gradient(135deg,#111,#333);border:1px solid rgba(255,255,255,.1);}
+.c-no{background:linear-gradient(135deg,#854d0e,#ca8a04);} .c-fi{background:linear-gradient(135deg,#155e75,#0891b2);}
+.c-st{background:linear-gradient(135deg,#0038A8,#00c6ff);} .c-vp{background:linear-gradient(135deg,#1a0a2e,#6b21a8);}
+/* ── APP SHELL ── */
+.tbar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;flex-shrink:0;}
+.bk{background:none;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:'Exo 2',sans-serif;color:#0038A8;padding:0;}
+.tbtl{font-size:15px;font-weight:800;}
+.abody{flex:1;overflow-y:auto;padding:12px;}
+::-webkit-scrollbar{width:3px;} ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.12);border-radius:2px;}
+/* ── PHONE ── */
+.ddis{background:linear-gradient(135deg,#0038A8,#002a80);color:#fff;text-align:center;padding:16px;font-size:34px;font-weight:300;letter-spacing:5px;font-family:'Share Tech Mono',monospace;min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;}
+.dsub{font-size:10px;opacity:.55;letter-spacing:3px;margin-top:3px;}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#cdd0dc;flex:1;}
+.dk{background:#fff;border:none;font-size:22px;font-weight:300;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:'Exo 2',sans-serif;color:#1a1a2e;transition:background .1s;}
+.dk:active{background:#e5eaf8;} .dk .sub{font-size:7px;letter-spacing:2px;color:#bbb;}
+.dacts{display:flex;align-items:center;justify-content:space-around;padding:12px 24px;background:#f0f2f8;flex-shrink:0;}
+.cbtn{width:58px;height:58px;border-radius:50%;background:#2ea84f;border:none;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 18px rgba(46,168,79,.35);transition:transform .1s;}
+.cbtn:active{transform:scale(.9);} .endbtn{background:#CE1126 !important;}
+.ghost{background:none;border:none;font-size:20px;cursor:pointer;color:#999;padding:8px;}
+.htab{display:flex;border-bottom:2px solid #e8eaf0;}
+.htab button{flex:1;padding:10px;border:none;background:none;font-size:13px;font-weight:600;font-family:'Exo 2',sans-serif;cursor:pointer;color:#999;transition:color .2s;}
+.htab button.on{color:#0038A8;border-bottom:2px solid #0038A8;margin-bottom:-2px;}
+.hitem{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #f0f2f8;}
+.hico{font-size:16px;width:30px;text-align:center;}
+.hin{flex:1;} .hname{font-size:13px;font-weight:700;} .hdet{font-size:11px;color:#aaa;margin-top:1px;}
+.htime{font-size:11px;color:#bbb;font-family:'Share Tech Mono',monospace;}
+/* call overlay */
+#callOv{display:none;position:absolute;inset:0 0 46px 0;z-index:80;background:linear-gradient(180deg,#091809,#0c1f0c);flex-direction:column;align-items:center;justify-content:space-between;padding:70px 28px 44px;}
+.cav{width:86px;height:86px;border-radius:50%;background:linear-gradient(135deg,#1a6634,#2ea84f);display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:10px;animation:cpulse 1.4s ease-in-out infinite;}
+@keyframes cpulse{0%,100%{box-shadow:0 0 0 0 rgba(46,168,79,.5)}50%{box-shadow:0 0 0 18px rgba(46,168,79,0)}}
+.cname{font-size:26px;font-weight:700;color:#fff;} .cstat{font-size:12px;color:rgba(255,255,255,.45);margin-top:5px;font-family:'Share Tech Mono',monospace;}
+.cbtns{display:flex;gap:24px;}
+.cact{width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;}
+/* ── MESSAGES ── */
+.titem{background:#fff;padding:13px 14px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #eef0f8;cursor:pointer;transition:background .12s;}
+.titem:hover{background:#f5f7ff;}
+.tav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0;}
+.tinfo{flex:1;min-width:0;} .tname{font-weight:700;font-size:13px;}
+.tprev{font-size:11px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.tunread{width:7px;height:7px;border-radius:50%;background:#0038A8;}
+#chatV{position:absolute;inset:0 0 0 0;z-index:10;display:none;flex-direction:column;background:#eaecf4;}
+.chdr{background:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e5e8f0;flex-shrink:0;margin-top:40px;}
+.chav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff;flex-shrink:0;}
+.cmsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:7px;}
+.mrow{display:flex;} .mrow.me{justify-content:flex-end;}
+.bub{max-width:72%;padding:9px 13px;border-radius:17px;font-size:13px;line-height:1.4;}
+.bub.them{background:#fff;color:#1a1a2e;border-bottom-left-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.07);}
+.bub.me{background:#0038A8;color:#fff;border-bottom-right-radius:3px;}
+.bt{font-size:9px;opacity:.45;margin-top:3px;font-family:'Share Tech Mono',monospace;}
+.cinbar{background:#fff;border-top:1px solid #e5e8f0;padding:8px 10px;display:flex;gap:7px;align-items:flex-end;flex-shrink:0;}
+.cin{flex:1;border:1.5px solid #dde0f0;border-radius:20px;padding:8px 13px;font-size:13px;font-family:'Exo 2',sans-serif;resize:none;outline:none;max-height:90px;min-height:36px;}
+.cin:focus{border-color:#0038A8;}
+.sndbtn{width:36px;height:36px;border-radius:50%;background:#0038A8;border:none;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+/* ── CAMERA ── */
+.camtop{position:absolute;top:40px;left:0;right:0;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;z-index:10;}
+.camgrid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:33.33% 33.33%;}
+.cc{position:absolute;width:42px;height:42px;border-color:rgba(255,255,255,.7);border-style:solid;}
+.cc.tl{top:14%;left:14%;border-width:2px 0 0 2px;} .cc.tr{top:14%;right:14%;border-width:2px 2px 0 0;}
+.cc.bl{bottom:25%;left:14%;border-width:0 0 2px 2px;} .cc.br{bottom:25%;right:14%;border-width:0 2px 2px 0;}
+.cmodes{display:flex;justify-content:center;gap:10px;padding:8px;background:#080808;flex-shrink:0;}
+.cmode{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:5px 14px;color:#fff;font-size:11px;cursor:pointer;font-family:'Exo 2',sans-serif;}
+.cmode.on{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.5);}
+.cstrip{display:flex;gap:4px;padding:5px 8px;background:#080808;overflow-x:auto;flex-shrink:0;min-height:58px;align-items:center;}
+.cth-wrap{position:relative;flex-shrink:0;}
+.cth{width:46px;height:46px;border-radius:7px;object-fit:cover;border:1.5px solid rgba(255,255,255,.2);cursor:pointer;display:block;}
+.cth-del{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#CE1126;border:none;color:#fff;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.cth-dl{position:absolute;bottom:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#2ea84f;border:none;color:#fff;font-size:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.cctrl{padding:12px 24px 22px;display:flex;align-items:center;justify-content:space-around;background:#080808;flex-shrink:0;}
+.shutter{width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid rgba(255,255,255,.25);cursor:pointer;box-shadow:0 0 0 2px #1a1a1a;transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.shutter.rec{background:#CE1126;border-color:#ff4444;}
+.cside{background:none;border:none;font-size:24px;cursor:pointer;opacity:.75;}
+#fov{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;transition:opacity .3s;}
+#recind{position:absolute;top:48px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:20px;z-index:15;}
+/* ── CALCULATOR ── */
+.cdisp{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;padding:10px 18px 6px;min-height:110px;flex-shrink:0;}
+.cexpr{font-size:14px;opacity:.35;font-family:'Share Tech Mono',monospace;min-height:18px;}
+.cval{font-size:54px;font-weight:300;font-family:'Share Tech Mono',monospace;line-height:1;overflow:hidden;max-width:100%;}
+.kpad{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#08080f;flex-shrink:0;}
+.kk{background:#22223a;border:none;padding:0;height:64px;font-size:21px;cursor:pointer;color:#fff;font-family:'Exo 2',sans-serif;display:flex;align-items:center;justify-content:center;transition:filter .1s;}
+.kk:active{filter:brightness(.7);} .kk.fn{background:#30304a;font-size:15px;}
+.kk.op{background:#CE1126;} .kk.eq{background:#0038A8;}
+.kk.z2{grid-column:span 2;justify-content:flex-start;padding-left:26px;}
+.sci-pad{background:#0a0a16;display:none;flex-shrink:0;}
+.sci-pad.show{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;}
+.sk{background:#1a1a2e;border:none;height:48px;font-size:13px;cursor:pointer;color:#a0c0ff;font-family:'Share Tech Mono',monospace;display:flex;align-items:center;justify-content:center;transition:filter .1s;}
+.sk:active{filter:brightness(.7);}
+/* ── SETTINGS ── */
+.acard{background:linear-gradient(135deg,#0038A8,#0052cc);border-radius:14px;padding:16px;color:#fff;display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.stitle{font-size:10px;letter-spacing:2px;color:#999;text-transform:uppercase;font-family:'Share Tech Mono',monospace;margin-bottom:7px;}
+.sgrp{background:#fff;border-radius:13px;overflow:hidden;box-shadow:0 2px 7px rgba(0,0,0,.06);margin-bottom:14px;}
+.srow{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f0f2f8;cursor:pointer;}
+.srow:last-child{border-bottom:none;}
+.sico{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.slbl{flex:1;font-size:13px;font-weight:500;} .sval{font-size:12px;color:#bbb;}
+.tog{width:42px;height:23px;background:#ccc;border-radius:12px;position:relative;cursor:pointer;transition:background .3s;flex-shrink:0;}
+.tog.on{background:#0038A8;}
+.tog::after{content:'';position:absolute;width:19px;height:19px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .3s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tog.on::after{left:21px;}
+/* ── WEATHER ── */
+.wxbg{position:absolute;inset:0;background:linear-gradient(180deg,#0052cc,#0099ee 65%,#7ec8e3);}
+/* ── MUSIC ── */
+.aart{width:165px;height:165px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:64px;flex-shrink:0;box-shadow:0 20px 55px rgba(168,85,247,.4);}
+.aart.spin{animation:spin 8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ptrack{width:100%;height:4px;background:rgba(255,255,255,.14);border-radius:2px;position:relative;cursor:pointer;}
+.pfill{height:100%;background:#a855f7;border-radius:2px;width:0%;}
+.pdot{position:absolute;top:-5px;width:13px;height:13px;background:#fff;border-radius:50%;transform:translateX(-50%);left:0%;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+/* ── GALLERY ── */
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+.gi{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:30px;cursor:pointer;overflow:hidden;position:relative;}
+.gi:active{opacity:.7;}
+#lbox{display:none;position:absolute;inset:0 0 46px 0;z-index:60;background:rgba(0,0,0,.96);flex-direction:column;align-items:center;justify-content:center;}
+/* ── CLOCK ── */
+.clktab{display:flex;margin:0 12px;gap:6px;}
+.clktab button{flex:1;padding:8px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#fff;border-radius:9px;font-family:'Exo 2',sans-serif;cursor:pointer;font-size:11px;}
+.clktab button.on{background:#0038A8;border-color:#0038A8;}
+.wci{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#fff;}
+.wcct{font-size:14px;font-weight:600;} .wctz{font-size:10px;opacity:.4;margin-top:2px;}
+.wctime{font-size:26px;font-weight:200;font-family:'Share Tech Mono',monospace;}
+.swtime,.cdtime{font-size:48px;font-weight:200;font-family:'Share Tech Mono',monospace;color:#fff;text-align:center;padding:8px 0;}
+.swbtns{display:flex;gap:14px;justify-content:center;margin:12px 0;}
+.swbtn{padding:10px 24px;border-radius:22px;border:none;font-size:13px;font-weight:700;font-family:'Exo 2',sans-serif;cursor:pointer;}
+.cd-inputs{display:flex;gap:8px;justify-content:center;margin:10px 0;}
+.cd-inp{width:60px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:8px;font-size:20px;font-weight:300;font-family:'Share Tech Mono',monospace;color:#fff;text-align:center;outline:none;}
+.cd-inp:focus{border-color:#a855f7;}
+/* ── NOTES ── */
+.nc{border-radius:13px;padding:14px;cursor:pointer;box-shadow:0 2px 7px rgba(0,0,0,.08);margin-bottom:9px;}
+.ncti{font-weight:800;font-size:13px;} .ncbo{font-size:11px;margin-top:3px;opacity:.65;}
+.ncda{font-size:9px;opacity:.35;margin-top:9px;font-family:'Share Tech Mono',monospace;}
+#noted{display:none;position:absolute;inset:0 0 46px 0;z-index:30;flex-direction:column;background:#fff;}
+.nehdr{background:#fff;padding:9px 12px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #e5e5d0;flex-shrink:0;margin-top:40px;}
+.nedn{background:none;border:none;font-size:13px;font-weight:700;font-family:'Exo 2',sans-serif;cursor:pointer;}
+.neti{flex:1;border:none;font-size:15px;font-weight:800;font-family:'Exo 2',sans-serif;outline:none;}
+.nebi{flex:1;padding:14px;border:none;outline:none;font-size:13px;font-family:'Exo 2',sans-serif;resize:none;line-height:1.6;}
+/* ── FILES ── */
+.ftabs{display:flex;gap:5px;margin-bottom:12px;overflow-x:auto;}
+.ftab{padding:5px 13px;border-radius:18px;font-size:12px;cursor:pointer;white-space:nowrap;border:none;font-family:'Exo 2',sans-serif;font-weight:600;}
+.ftab.on{background:#0038A8;color:#fff;} .ftab:not(.on){background:#e5e8f0;color:#555;}
+.fgrp{background:#fff;border-radius:13px;overflow:hidden;box-shadow:0 2px 7px rgba(0,0,0,.06);}
+.frow{padding:11px 13px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #f0f2f8;cursor:pointer;transition:background .12s;}
+.frow:last-child{border-bottom:none;} .frow:hover{background:#f7f9ff;}
+/* ── STORE ── */
+.store-search{background:#fff;border:1.5px solid #dde0f0;border-radius:11px;padding:9px 13px;font-size:13px;font-family:'Exo 2',sans-serif;outline:none;width:100%;margin-bottom:12px;}
+.store-search:focus{border-color:#0038A8;}
+.stabs{display:flex;gap:5px;margin-bottom:12px;overflow-x:auto;}
+.stab{padding:5px 13px;border-radius:18px;font-size:12px;cursor:pointer;white-space:nowrap;border:none;font-family:'Exo 2',sans-serif;font-weight:600;}
+.stab.on{background:#0038A8;color:#fff;} .stab:not(.on){background:#e5e8f0;color:#555;}
+.sapp{background:#fff;border-radius:13px;padding:12px 14px;display:flex;gap:12px;align-items:center;margin-bottom:8px;box-shadow:0 2px 7px rgba(0,0,0,.06);}
+.sapp-ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.sapp-info{flex:1;min-width:0;}
+.sapp-name{font-size:13px;font-weight:700;} .sapp-cat{font-size:11px;color:#999;margin-top:1px;}
+.sapp-rating{font-size:10px;color:#f59e0b;margin-top:2px;}
+.instbtn{padding:6px 14px;border-radius:20px;border:none;font-size:12px;font-weight:700;font-family:'Exo 2',sans-serif;cursor:pointer;flex-shrink:0;}
+.instbtn.inst{background:#0038A8;color:#fff;}
+.instbtn.open{background:#e8eef8;color:#0038A8;}
+/* ── VIDEO PLAYER ── */
+#vpvid{width:100%;background:#000;max-height:280px;flex-shrink:0;}
+/* ── OVERLAYS ── */
+#recov{display:none;position:absolute;inset:0 0 46px 0;z-index:400;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);flex-direction:column;align-items:center;padding:20px 12px 14px;gap:10px;}
+.rcard{width:88%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;flex-shrink:0;cursor:pointer;}
+.rcard-hdr{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(255,255,255,.05);}
+.rcard-ico{font-size:14px;font-weight:700;color:#fff;}
+.rcard-x{background:rgba(255,255,255,.15);border:none;color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.rcard-prev{height:80px;display:flex;align-items:center;justify-content:center;font-size:36px;}
+#volov{display:none;position:absolute;top:60px;right:16px;z-index:300;background:rgba(20,20,35,.95);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px;width:160px;flex-direction:column;gap:8px;}
+.volrow{display:flex;align-items:center;gap:8px;font-size:11px;color:rgba(255,255,255,.7);}
+.volrow input{flex:1;accent-color:#0038A8;}
+#pwrmenu{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:300;background:rgba(15,15,25,.98);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px;width:200px;flex-direction:column;gap:10px;align-items:center;}
+.pmitem{width:100%;padding:12px;background:rgba(255,255,255,.07);border:none;border-radius:10px;color:#fff;font-size:13px;font-family:'Exo 2',sans-serif;font-weight:600;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:8px;position:relative;overflow:hidden;}
+.pmitem:hover{background:rgba(255,255,255,.14);}
+/* ── NAV BAR ── */
+.navbar{position:absolute;bottom:0;left:0;right:0;height:46px;background:#07070f;display:flex;align-items:center;justify-content:space-around;z-index:500;border-top:1px solid rgba(255,255,255,.05);}
+.navbtn{background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:10px 22px;opacity:.55;transition:opacity .15s;}
+.navbtn:active{opacity:1;}
+.nav-back{width:18px;height:18px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(45deg);border-radius:1px;}
+.nav-home{width:19px;height:19px;border:2.5px solid #fff;border-radius:50%;}
+.nav-rec{width:15px;height:15px;border:2.5px solid #fff;border-radius:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Volume (left) -->
+  <div class="side-l">
+    <div class="vbtn" onclick="volChg(10)" title="Vol+"></div>
+    <div class="vbtn" onclick="volChg(-10)" title="Vol-"></div>
+  </div>
+
+  <div class="shell">
+    <div class="ntch"><div class="nc"></div><div class="nsp"></div></div>
+    <div class="sb"><span id="sbt" style="font-size:12px;font-weight:700;">9:41</span><div style="display:flex;gap:5px;font-size:10px;"><span id="sbvol">🔊</span><span>▲▲▲</span><span>🔋</span></div></div>
+
+    <!-- BOOT -->
+    <div class="pg" id="boot" style="background:#000;align-items:center;justify-content:center;">
+      <div class="bwrap">
+        <div class="bsun"><svg viewBox="0 0 100 100" width="68" height="68"><circle cx="50" cy="50" r="22" fill="#FCD116"/><g fill="#FCD116"><polygon points="50,4 54,28 46,28"/><polygon points="50,96 54,72 46,72"/><polygon points="4,50 28,54 28,46"/><polygon points="96,50 72,54 72,46"/><polygon points="18,18 37,34 29,42"/><polygon points="82,82 63,66 71,58"/><polygon points="82,18 66,37 58,29"/><polygon points="18,82 34,63 42,71"/></g><circle cx="30" cy="50" r="4" fill="#0038A8"/><circle cx="50" cy="34" r="4" fill="#0038A8"/><circle cx="65" cy="62" r="4" fill="#0038A8"/></svg></div>
+        <div class="btitle">PHDROIDOS</div>
+        <div class="bsub">v1.0 · KIAN DEVS · 🇵🇭</div>
+        <div class="bbar"><div class="bfill" id="bfill"></div></div>
+      </div>
+    </div>
+
+    <!-- LOCK -->
+    <div class="pg" id="lock" style="align-items:center;justify-content:space-between;color:#fff;">
+      <div style="text-align:center"><div class="ltime" id="ltime">9:41</div><div class="ldate" id="ldate">SUNDAY, APRIL 5</div></div>
+      <div class="lnotif"><div class="lni">🇵🇭</div><div style="font-size:12px;"><strong style="display:block;font-size:10px;color:rgba(255,255,255,.55);margin-bottom:2px;">PHDroidOS</strong>Tap anywhere to unlock</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;"><div class="lhint">Tap to unlock</div><div class="lline"></div></div>
+    </div>
+
+    <!-- HOME -->
+    <div class="pg" id="home">
+      <div class="hglow"></div>
+      <div class="hinner">
+        <div style="margin-top:6px;margin-bottom:2px;"><div class="glbl">Good day,</div><div class="gname" id="greetName">👋</div></div>
+        <div class="slbl">Apps</div>
+        <div class="agrid">
+          <div class="ai" onclick="oA('ap-ph')"><div class="aib c-ph">📞</div><div class="ail">Phone</div></div>
+          <div class="ai" onclick="oA('ap-ms')"><div class="aib c-ms">💬</div><div class="ail">Messages</div></div>
+          <div class="ai" onclick="oA('ap-ca')"><div class="aib c-ca">📷</div><div class="ail">Camera</div></div>
+          <div class="ai" onclick="oA('ap-se')"><div class="aib c-se">⚙️</div><div class="ail">Settings</div></div>
+          <div class="ai" onclick="oA('ap-cl')"><div class="aib c-cl">🔢</div><div class="ail">Calc</div></div>
+          <div class="ai" onclick="oA('ap-wx')"><div class="aib c-wx">🌤️</div><div class="ail">Weather</div></div>
+          <div class="ai" onclick="oA('ap-mu')"><div class="aib c-mu">🎵</div><div class="ail">Music</div></div>
+          <div class="ai" onclick="oA('ap-br')"><div class="aib c-br">🌐</div><div class="ail">Browser</div></div>
+          <div class="ai" onclick="oA('ap-ga')"><div class="aib c-ga">🖼️</div><div class="ail">Gallery</div></div>
+          <div class="ai" onclick="oA('ap-ck')"><div class="aib c-ck">🕐</div><div class="ail">Clock</div></div>
+          <div class="ai" onclick="oA('ap-no')"><div class="aib c-no">📝</div><div class="ail">Notes</div></div>
+          <div class="ai" onclick="oA('ap-fi')"><div class="aib c-fi">📁</div><div class="ail">Files</div></div>
+          <div class="ai" onclick="oA('ap-st')"><div class="aib c-st">🏪</div><div class="ail">Store</div></div>
+          <div class="ai" onclick="oA('ap-vp')"><div class="aib c-vp">🎬</div><div class="ail">Video</div></div>
+        </div>
+      </div>
+      <div class="dock">
+        <div class="ai" onclick="oA('ap-ph')"><div class="aib c-ph" style="width:50px;height:50px;">📞</div><div class="ail">Phone</div></div>
+        <div class="ai" onclick="oA('ap-ms')"><div class="aib c-ms" style="width:50px;height:50px;">💬</div><div class="ail">SMS</div></div>
+        <div class="ai" onclick="oA('ap-ca')"><div class="aib c-ca" style="width:50px;height:50px;">📷</div><div class="ail">Cam</div></div>
+        <div class="ai" onclick="oA('ap-st')"><div class="aib c-st" style="width:50px;height:50px;">🏪</div><div class="ail">Store</div></div>
+      </div>
+    </div>
+
+    <!-- ══ PHONE ══ -->
+    <div class="apg" id="ap-ph" style="background:#f0f2f8;">
+      <div class="sb" style="position:relative;height:40px;background:#0038A8;color:#fff;flex-shrink:0;"><span style="font-size:12px;font-weight:700;">9:41</span><div style="display:flex;gap:5px;font-size:10px;"><span>▲▲▲</span><span>🔋</span></div></div>
+      <div class="htab" id="phtab"><button class="on" onclick="phTab('dial',this)">⌨️ Dial</button><button onclick="phTab('hist',this)">📋 History</button></div>
+      <div id="ph-dial" style="display:flex;flex-direction:column;flex:1;">
+        <div class="ddis"><span id="dnum">&#8203;</span><span class="dsub" id="dsub"></span></div>
+        <div class="dpad">
+          <button class="dk" onclick="dp('1')">1<span class="sub"></span></button><button class="dk" onclick="dp('2')">2<span class="sub">ABC</span></button><button class="dk" onclick="dp('3')">3<span class="sub">DEF</span></button>
+          <button class="dk" onclick="dp('4')">4<span class="sub">GHI</span></button><button class="dk" onclick="dp('5')">5<span class="sub">JKL</span></button><button class="dk" onclick="dp('6')">6<span class="sub">MNO</span></button>
+          <button class="dk" onclick="dp('7')">7<span class="sub">PQRS</span></button><button class="dk" onclick="dp('8')">8<span class="sub">TUV</span></button><button class="dk" onclick="dp('9')">9<span class="sub">WXYZ</span></button>
+          <button class="dk" onclick="dp('*')">*</button><button class="dk" onclick="dp('0')">0<span class="sub">+</span></button><button class="dk" onclick="dp('#')">#</button>
+        </div>
+        <div class="dacts"><button class="ghost" onclick="dpb()">⌫</button><button class="cbtn" onclick="startCall()">📞</button><button class="ghost" onclick="cA('ap-ph')">🏠</button></div>
+      </div>
+      <div id="ph-hist" style="display:none;flex:1;overflow-y:auto;background:#fff;"><div id="hlist"></div></div>
+      <div id="callOv">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px;"><div class="cav">👤</div><div class="cname" id="callName">—</div><div class="cstat" id="callStat">CALLING...</div></div>
+        <div class="cbtns">
+          <button class="cact" style="background:rgba(255,255,255,.1);font-size:18px;" onclick="tmute(this)">🎙️</button>
+          <button class="cact endbtn" onclick="endCall()">📵</button>
+          <button class="cact" style="background:rgba(255,255,255,.1);font-size:18px;">🔊</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MESSAGES ══ -->
+    <div class="apg" id="ap-ms" style="background:#f0f2f8;">
+      <div class="tbar" style="background:#fff;border-bottom:1px solid #eef0f8;"><button class="bk" onclick="cA('ap-ms')">← Home</button><span class="tbtl">Messages</span><span style="color:#0038A8;font-size:18px;cursor:pointer;">✏️</span></div>
+      <div style="flex:1;overflow-y:auto;" id="thrlist"><div id="tlist"></div></div>
+      <div id="chatV">
+        <div class="chdr"><button style="background:none;border:none;color:#0038A8;font-size:13px;font-weight:700;font-family:'Exo 2',sans-serif;cursor:pointer;" onclick="cchat()">←</button><div class="chav" id="chav"></div><div><div style="font-weight:700;font-size:14px;" id="chn"></div><div style="font-size:10px;color:#2ea84f;">Online</div></div></div>
+        <div class="cmsgs" id="cmsgs"></div>
+        <div class="cinbar"><textarea class="cin" id="cin" rows="1" placeholder="Message…" onkeydown="ckd(event)"></textarea><button class="sndbtn" onclick="sndmsg()">➤</button></div>
+      </div>
+    </div>
+
+    <!-- ══ CAMERA ══ -->
+    <div class="apg" id="ap-ca" style="background:#000;">
+      <div class="camtop">
+        <button style="background:none;border:none;color:#fff;font-size:13px;font-weight:700;font-family:'Exo 2',sans-serif;cursor:pointer;" onclick="cA('ap-ca')">← Home</button>
+        <span style="color:#fff;font-size:14px;font-weight:800;">Camera</span>
+        <button style="background:none;border:none;color:#fff;font-size:17px;cursor:pointer;" id="flbtn" onclick="tflash()">⚡</button>
+      </div>
+      <div style="flex:1;position:relative;overflow:hidden;">
+        <video id="cvid" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+        <canvas id="ccvs" style="display:none;"></canvas>
+        <div class="camgrid"></div>
+        <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+        <div id="fov"></div>
+        <div id="recind" style="background:rgba(0,0,0,.6);border-radius:20px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:#CE1126;animation:blink 1s infinite;"></div>
+          <span id="rectime" style="color:#fff;font-size:12px;font-family:'Share Tech Mono',monospace;">00:00</span>
+        </div>
+      </div>
+      <div class="cmodes">
+        <button class="cmode on" id="mPhoto" onclick="setCamMode('photo')">Photo</button>
+        <button class="cmode" id="mVideo" onclick="setCamMode('video')">Video</button>
+        <button class="cmode" id="mPor" onclick="setCamMode('portrait')">Portrait</button>
+      </div>
+      <div class="cstrip" id="cstrip"></div>
+      <div class="cctrl">
+        <button class="cside" onclick="oA('ap-ga')">🖼️</button>
+        <button class="shutter" id="shutterBtn" onclick="snapOrRec()"></button>
+        <button class="cside" onclick="fliP()">🔄</button>
+      </div>
+    </div>
+
+    <!-- ══ CALCULATOR ══ -->
+    <div class="apg" id="ap-cl" style="background:#1a1a2e;color:#fff;">
+      <div class="sb" style="position:relative;height:40px;background:#1a1a2e;flex-shrink:0;"><span style="font-size:12px;font-weight:700;">9:41</span><div style="display:flex;gap:8px;font-size:10px;align-items:center;"><button class="bk" style="color:#a855f7;font-size:12px;" onclick="cA('ap-cl')">🏠</button></div></div>
+      <div class="cdisp"><div class="cexpr" id="cex"></div><div class="cval" id="cvl">0</div></div>
+      <div class="kpad">
+        <button class="kk fn" onclick="ck('C')">C</button><button class="kk fn" onclick="ck('+/-')">+/-</button><button class="kk fn" onclick="ck('%')">%</button><button class="kk op" onclick="ck('÷')">÷</button>
+        <button class="kk" onclick="ck('7')">7</button><button class="kk" onclick="ck('8')">8</button><button class="kk" onclick="ck('9')">9</button><button class="kk op" onclick="ck('×')">×</button>
+        <button class="kk" onclick="ck('4')">4</button><button class="kk" onclick="ck('5')">5</button><button class="kk" onclick="ck('6')">6</button><button class="kk op" onclick="ck('-')">−</button>
+        <button class="kk" onclick="ck('1')">1</button><button class="kk" onclick="ck('2')">2</button><button class="kk" onclick="ck('3')">3</button><button class="kk op" onclick="ck('+')">+</button>
+        <button class="kk z2" onclick="ck('0')">0</button><button class="kk" onclick="ck('.')">.</button><button class="kk eq" onclick="ck('=')">=</button>
+      </div>
+      <!-- SCI pad below main pad -->
+      <div class="sci-pad" id="sciPad">
+        <button class="sk" onclick="sck('sin')">sin</button><button class="sk" onclick="sck('cos')">cos</button><button class="sk" onclick="sck('tan')">tan</button><button class="sk" onclick="sck('√')">√</button>
+        <button class="sk" onclick="sck('ln')">ln</button><button class="sk" onclick="sck('log')">log</button><button class="sk" onclick="sck('x²')">x²</button><button class="sk" onclick="sck('1/x')">1/x</button>
+        <button class="sk" onclick="sck('π')">π</button><button class="sk" onclick="sck('e')">e</button><button class="sk" onclick="sck('(')"> ( </button><button class="sk" onclick="sck(')')"> ) </button>
+      </div>
+      <!-- SCI toggle bar at very bottom -->
+      <div style="background:#0a0a16;padding:8px 14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <button id="sciToggle" onclick="tSci()" style="background:rgba(160,192,255,.1);border:1px solid rgba(160,192,255,.3);border-radius:20px;color:#a0c0ff;font-size:12px;font-weight:700;padding:6px 28px;cursor:pointer;font-family:'Share Tech Mono',monospace;letter-spacing:2px;transition:all .2s;">𝑓(𝑥) Scientific</button>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div class="apg" id="ap-se" style="background:#f0f2f8;">
+      <div class="tbar"><button class="bk" onclick="cA('ap-se')">← Home</button><span class="tbtl">Settings</span></div>
+      <div class="abody">
+        <div class="acard"><div><svg viewBox="0 0 100 100" width="44" height="44"><circle cx="50" cy="50" r="22" fill="#FCD116"/><g fill="#FCD116"><polygon points="50,4 54,28 46,28"/><polygon points="50,96 54,72 46,72"/><polygon points="4,50 28,54 28,46"/><polygon points="96,50 72,54 72,46"/><polygon points="18,18 37,34 29,42"/><polygon points="82,82 63,66 71,58"/><polygon points="82,18 66,37 58,29"/><polygon points="18,82 34,63 42,71"/></g><circle cx="30" cy="50" r="4" fill="#0038A8"/><circle cx="50" cy="34" r="4" fill="#0038A8"/><circle cx="65" cy="62" r="4" fill="#0038A8"/></svg></div><div style="margin-left:8px;"><div style="font-size:17px;font-weight:800;">PHDroidOS v1.0</div><div style="font-size:10px;opacity:.6;font-family:'Share Tech Mono',monospace;margin-top:2px;">KIAN DEVS 🇵🇭</div></div></div>
+        <div class="stitle">Network</div>
+        <div class="sgrp">
+          <div class="srow"><div class="sico" style="background:#0052cc;">📶</div><div class="slbl">Wi-Fi</div><div class="sval">PHHome_5G</div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div class="sico" style="background:#0038A8;">📡</div><div class="slbl">Mobile Data</div><div class="sval">LTE</div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div class="sico" style="background:#6b21a8;">🔵</div><div class="slbl">Bluetooth</div><div class="sval"></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div class="sico" style="background:#0891b2;">✈️</div><div class="slbl">Airplane Mode</div><div class="sval"></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div class="sico" style="background:#155e75;">📶</div><div class="slbl">Hotspot</div><div class="sval"></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="stitle">Sound</div>
+        <div class="sgrp">
+          <div class="srow"><div class="sico" style="background:#b45309;">🔔</div><div class="slbl">Ringtone Vol</div><input type="range" min="0" max="100" value="70" style="flex:1;margin:0 8px;accent-color:#0038A8;" oninput="setVol(this.value,'ring')"><div class="sval" id="ringVol">70%</div></div>
+          <div class="srow"><div class="sico" style="background:#854d0e;">🎵</div><div class="slbl">Media Vol</div><input type="range" min="0" max="100" value="80" style="flex:1;margin:0 8px;accent-color:#0038A8;" oninput="setVol(this.value,'media')"><div class="sval" id="mediaVol">80%</div></div>
+          <div class="srow"><div class="sico" style="background:#3a3a4a;">📳</div><div class="slbl">Vibration</div><div class="sval"></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div class="sico" style="background:#1a1a2e;">🌙</div><div class="slbl">Do Not Disturb</div><div class="sval"></div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="stitle">Display</div>
+        <div class="sgrp">
+          <div class="srow"><div class="sico" style="background:#b45309;">☀️</div><div class="slbl">Brightness</div><input type="range" min="20" max="100" value="80" style="flex:1;margin:0 7px;accent-color:#0038A8;" oninput="document.querySelector('.shell').style.filter='brightness('+this.value/100+')';this.nextSibling.textContent=this.value+'%'"><div class="sval">80%</div></div>
+          <div class="srow"><div class="sico" style="background:#1a1a2e;">🌙</div><div class="slbl">Dark Mode</div><div class="sval"></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div class="sico" style="background:#0038A8;">🔠</div><div class="slbl">Font Size</div><div class="sval">Medium</div><div style="font-size:12px;color:#bbb;">›</div></div>
+          <div class="srow"><div class="sico" style="background:#6b21a8;">🎨</div><div class="slbl">Wallpaper</div><div class="sval">Default</div><div style="font-size:12px;color:#bbb;">›</div></div>
+        </div>
+        <div class="stitle">Privacy & Security</div>
+        <div class="sgrp">
+          <div class="srow"><div class="sico" style="background:#CE1126;">🔒</div><div class="slbl">Screen Lock</div><div class="sval">PIN</div><div style="font-size:12px;color:#bbb;">›</div></div>
+          <div class="srow"><div class="sico" style="background:#7a1e1e;">📍</div><div class="slbl">Location</div><div class="sval"></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div class="sico" style="background:#1c1c30;">📷</div><div class="slbl">Camera Access</div><div class="sval"></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div class="sico" style="background:#1a3a1a;">🎙️</div><div class="slbl">Microphone</div><div class="sval"></div><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+        <div class="stitle">Language & Input</div>
+        <div class="sgrp">
+          <div class="srow"><div class="sico" style="background:#0038A8;">🌐</div><div class="slbl">Language</div><div class="sval" id="langVal">English</div><div class="tog" onclick="toggleLang(this)"></div></div>
+          <div class="srow"><div class="sico" style="background:#155e75;">⌨️</div><div class="slbl">Keyboard</div><div class="sval">Gboard</div><div style="font-size:12px;color:#bbb;">›</div></div>
+        </div>
+        <div class="stitle">System</div>
+        <div class="sgrp">
+          <div class="srow"><div class="sico" style="background:#CE1126;">🔋</div><div class="slbl">Battery</div><div class="sval">100% · Charging</div></div>
+          <div class="srow"><div class="sico" style="background:#155e75;">🗃️</div><div class="slbl">Storage</div><div class="sval">12 GB / 128 GB</div></div>
+          <div class="srow"><div class="sico" style="background:#3a3a4a;">📱</div><div class="slbl">Device Name</div><div class="sval">PHDroid Phone</div></div>
+          <div class="srow"><div class="sico" style="background:#1a6634;">🔄</div><div class="slbl">Software Update</div><div class="sval">Up to date</div></div>
+          <div class="srow" id="aboutRow" onclick="tapAbout()"><div class="sico" style="background:#0038A8;">ℹ️</div><div class="slbl">About Phone</div><div class="sval">PHDroid v1.0</div><div style="font-size:12px;color:#bbb;">›</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WEATHER ══ -->
+    <div class="apg" id="ap-wx">
+      <div class="sb" style="position:relative;height:40px;background:#0052cc;flex-shrink:0;"><span style="font-size:12px;font-weight:700;">9:41</span><div style="display:flex;gap:8px;font-size:10px;"><button class="bk" style="color:rgba(255,255,255,.8);font-size:11px;" onclick="cA('ap-wx')">🏠</button></div></div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;">
+        <div class="wxbg"></div>
+        <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;color:#fff;">
+          <div style="font-size:12px;letter-spacing:3px;opacity:.8;margin-bottom:8px;">📍 MANILA, PH 🇵🇭</div>
+          <div style="font-size:78px;margin-bottom:2px;">⛅</div>
+          <div style="font-size:82px;font-weight:200;line-height:1;">32°</div>
+          <div style="font-size:16px;opacity:.75;margin-top:3px;">Partly Cloudy</div>
+          <div style="font-size:12px;opacity:.5;margin-top:5px;">H:35° L:27° · Feels like 38°</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-around;padding:14px 10px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);margin:0 12px 12px;border-radius:14px;color:#fff;position:relative;z-index:1;flex-shrink:0;">
+        <div style="text-align:center;"><div style="font-size:9px;opacity:.6;margin-bottom:2px;">SUN</div><div style="font-size:20px;">☀️</div><div style="font-size:12px;font-weight:600;margin-top:2px;">34°</div></div>
+        <div style="text-align:center;"><div style="font-size:9px;opacity:.6;margin-bottom:2px;">MON</div><div style="font-size:20px;">🌧️</div><div style="font-size:12px;font-weight:600;margin-top:2px;">29°</div></div>
+        <div style="text-align:center;"><div style="font-size:9px;opacity:.6;margin-bottom:2px;">TUE</div><div style="font-size:20px;">⛅</div><div style="font-size:12px;font-weight:600;margin-top:2px;">31°</div></div>
+        <div style="text-align:center;"><div style="font-size:9px;opacity:.6;margin-bottom:2px;">WED</div><div style="font-size:20px;">☀️</div><div style="font-size:12px;font-weight:600;margin-top:2px;">33°</div></div>
+        <div style="text-align:center;"><div style="font-size:9px;opacity:.6;margin-bottom:2px;">THU</div><div style="font-size:20px;">🌩️</div><div style="font-size:12px;font-weight:600;margin-top:2px;">28°</div></div>
+      </div>
+    </div>
+
+    <!-- ══ MUSIC ══ -->
+    <div class="apg" id="ap-mu" style="background:#1a1a2e;color:#fff;">
+      <div class="sb" style="position:relative;height:40px;background:#1a1a2e;flex-shrink:0;"><span style="font-size:12px;font-weight:700;">9:41</span><div style="display:flex;gap:8px;align-items:center;font-size:10px;"><button class="bk" style="color:#a855f7;font-size:12px;" onclick="cA('ap-mu')">🏠</button></div></div>
+      <input type="file" id="muFileIn" accept="audio/*" multiple style="display:none;" onchange="onMuFiles(event)">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 18px 8px;gap:14px;overflow-y:auto;">
+        <div class="aart" id="aart" style="background:linear-gradient(135deg,#6b21a8,#a855f7,#CE1126);">🎵</div>
+        <div style="text-align:center;width:100%;"><div style="font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="muti">Pag-ibig Ko</div><div style="font-size:12px;opacity:.5;margin-top:2px;" id="muart">OPM Classics</div></div>
+        <audio id="muAudio" onended="nexttrk()" ontimeupdate="onAudioTick()" onloadedmetadata="onMuMeta()"></audio>
+        <div style="width:100%;">
+          <div class="ptrack" id="ptrk" onclick="seekmu(event)"><div class="pfill" id="pfill"></div><div class="pdot" id="pdot"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:10px;opacity:.4;font-family:'Share Tech Mono',monospace;"><span id="mcur">0:00</span><span id="mdur">0:00</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:22px;">
+          <button style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;opacity:.65;" onclick="prevtrk()">⏮</button>
+          <button style="width:56px;height:56px;border-radius:50%;background:#a855f7;border:none;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(168,85,247,.5);" id="plybtn" onclick="tplay()">▶</button>
+          <button style="background:none;border:none;color:#fff;font-size:24px;cursor:pointer;opacity:.65;" onclick="nexttrk()">⏭</button>
+        </div>
+        <div style="width:100%;"><div style="font-size:9px;letter-spacing:2px;opacity:.35;font-family:'Share Tech Mono',monospace;margin-bottom:8px;">QUEUE</div><div id="mqueue"></div></div>
+      </div>
+      <!-- Files button at bottom -->
+      <div style="padding:10px 18px 12px;background:#12122a;flex-shrink:0;">
+        <button onclick="loadMuFile()" style="width:100%;background:linear-gradient(135deg,rgba(168,85,247,.2),rgba(168,85,247,.08));border:1px solid rgba(168,85,247,.35);border-radius:14px;color:#c084fc;font-size:13px;font-weight:700;padding:11px;cursor:pointer;font-family:'Exo 2',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;">📁 Load Music File</button>
+      </div>
+    </div>
+
+    <!-- ══ BROWSER ══ -->
+    <div class="apg" id="ap-br" style="background:#fff;">
+      <div class="sb" style="position:relative;height:40px;background:#f0f2f8;color:#1a1a2e;flex-shrink:0;"><span style="font-size:12px;font-weight:700;color:#1a1a2e;">9:41</span><div style="display:flex;gap:5px;font-size:10px;color:#1a1a2e;"><span>🔋</span></div></div>
+      <div style="padding:7px 10px;background:#f0f2f8;border-bottom:1px solid #e0e4f0;display:flex;gap:6px;align-items:center;flex-shrink:0;">
+        <input id="urlin" type="text" value="phdroidos://home" placeholder="Search or URL" style="flex:1;background:#fff;border:1.5px solid #dde0f0;border-radius:9px;padding:7px 11px;font-size:12px;font-family:'Exo 2',sans-serif;outline:none;" onkeydown="if(event.key==='Enter')nav()">
+        <button onclick="nav()" style="background:#0038A8;border:none;color:#fff;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Exo 2',sans-serif;">Go</button>
+        <button style="background:none;border:none;cursor:pointer;font-size:17px;color:#888;" onclick="cA('ap-br')">🏠</button>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:12px;background:#f0f2f8;" id="brhome">
+        <div style="font-size:9px;letter-spacing:2px;color:#999;text-transform:uppercase;font-family:'Share Tech Mono',monospace;margin-bottom:8px;">Quick Access</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;">
+          <div style="text-align:center;cursor:pointer;" onclick="navto('https://www.google.com')"><div style="width:44px;height:44px;background:#fff;border-radius:11px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 1px 6px rgba(0,0,0,.07);">🔍</div><div style="font-size:10px;color:#666;">Google</div></div>
+          <div style="text-align:center;cursor:pointer;" onclick="navto('https://en.m.wikipedia.org')"><div style="width:44px;height:44px;background:#fff;border-radius:11px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 1px 6px rgba(0,0,0,.07);">📚</div><div style="font-size:10px;color:#666;">Wikipedia</div></div>
+          <div style="text-align:center;cursor:pointer;" onclick="navto('https://m.youtube.com')"><div style="width:44px;height:44px;background:#fff;border-radius:11px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 1px 6px rgba(0,0,0,.07);">▶️</div><div style="font-size:10px;color:#666;">YouTube</div></div>
+          <div style="text-align:center;cursor:pointer;" onclick="navto('https://news.google.com')"><div style="width:44px;height:44px;background:#fff;border-radius:11px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 1px 6px rgba(0,0,0,.07);">📰</div><div style="font-size:10px;color:#666;">News</div></div>
+        </div>
+        <div style="font-size:9px;letter-spacing:2px;color:#999;text-transform:uppercase;font-family:'Share Tech Mono',monospace;margin-bottom:8px;">Recent</div>
+        <div style="background:#fff;border-radius:11px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.06);">
+          <div style="padding:11px 13px;border-bottom:1px solid #f0f2f8;display:flex;gap:9px;align-items:center;cursor:pointer;" onclick="navto('https://www.gov.ph')"><span>🇵🇭</span><div><div style="font-size:12px;font-weight:700;">Official Gazette PH</div><div style="font-size:10px;color:#aaa;">gov.ph</div></div></div>
+          <div style="padding:11px 13px;display:flex;gap:9px;align-items:center;cursor:pointer;" onclick="navto('https://www.deped.gov.ph')"><span>📖</span><div><div style="font-size:12px;font-weight:700;">DepEd Philippines</div><div style="font-size:10px;color:#aaa;">deped.gov.ph</div></div></div>
+        </div>
+      </div>
+      <iframe id="brframe" style="flex:1;border:none;width:100%;display:none;"></iframe>
+    </div>
+
+    <!-- ══ GALLERY ══ -->
+    <div class="apg" id="ap-ga" style="background:#111;">
+      <div class="tbar" style="background:#111;"><button class="bk" style="color:#f59e0b;" onclick="cA('ap-ga')">← Home</button><span class="tbtl" style="color:#fff;">Gallery</span><span></span></div>
+      <div style="flex:1;overflow-y:auto;padding:2px;"><div class="ggrid" id="ggrid"></div></div>
+      <div id="lbox"><button style="position:absolute;top:48px;right:14px;background:rgba(255,255,255,.14);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer;" onclick="clb()">✕</button><div id="lbimg" style="max-width:100%;max-height:80%;display:flex;align-items:center;justify-content:center;"></div><div id="lbcap" style="position:absolute;bottom:28px;color:rgba(255,255,255,.45);font-size:11px;font-family:'Share Tech Mono',monospace;"></div></div>
+    </div>
+
+    <!-- ══ CLOCK ══ -->
+    <div class="apg" id="ap-ck" style="background:#1a1a2e;">
+      <div class="sb" style="position:relative;height:40px;background:#1a1a2e;flex-shrink:0;"><span style="font-size:12px;font-weight:700;">9:41</span><div style="font-size:10px;"><button class="bk" style="color:rgba(255,255,255,.4);font-size:11px;" onclick="cA('ap-ck')">🏠</button></div></div>
+      <div style="margin:20px 0 10px;"><div style="font-size:64px;font-weight:200;font-family:'Share Tech Mono',monospace;letter-spacing:2px;color:#fff;text-align:center;line-height:1;" id="cft">00:00:00</div><div style="font-size:11px;color:rgba(255,255,255,.35);letter-spacing:2px;font-family:'Share Tech Mono',monospace;text-align:center;margin-top:4px;" id="cfd"></div></div>
+      <div class="clktab" style="margin-bottom:10px;">
+        <button class="on" id="ck-wc" onclick="swtab('wc',this)">World</button>
+        <button id="ck-sw" onclick="swtab('sw',this)">Stopwatch</button>
+        <button id="ck-cd" onclick="swtab('cd',this)">Countdown</button>
+      </div>
+      <!-- World -->
+      <div style="flex:1;overflow-y:auto;padding:0 12px;" id="twc">
+        <div class="wci" style="margin-top:6px;"><div><div class="wcct">🇵🇭 Manila</div><div class="wctz">UTC+8</div></div><div class="wctime" id="wt8">--:--</div></div>
+        <div class="wci"><div><div class="wcct">🇯🇵 Tokyo</div><div class="wctz">UTC+9</div></div><div class="wctime" id="wt9">--:--</div></div>
+        <div class="wci"><div><div class="wcct">🇺🇸 New York</div><div class="wctz">UTC-5</div></div><div class="wctime" id="wtn5">--:--</div></div>
+        <div class="wci"><div><div class="wcct">🇬🇧 London</div><div class="wctz">UTC+0</div></div><div class="wctime" id="wt0">--:--</div></div>
+        <div class="wci"><div><div class="wcct">🇦🇪 Dubai</div><div class="wctz">UTC+4</div></div><div class="wctime" id="wt4">--:--</div></div>
+        <div class="wci"><div><div class="wcct">🇸🇬 Singapore</div><div class="wctz">UTC+8</div></div><div class="wctime" id="wt8b">--:--</div></div>
+      </div>
+      <!-- Stopwatch -->
+      <div style="display:none;flex:1;overflow-y:auto;" id="tsw">
+        <div class="swtime" id="swt">00:00.00</div>
+        <div class="swbtns"><button class="swbtn" style="background:rgba(255,255,255,.08);color:#fff;" onclick="swrst()">Reset</button><button class="swbtn" style="background:#2ea84f;color:#fff;" id="swbtn" onclick="swtog()">Start</button></div>
+        <button onclick="swlap()" style="display:block;margin:0 auto 10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;padding:7px 18px;border-radius:18px;font-family:'Exo 2',sans-serif;cursor:pointer;">Lap</button>
+        <div id="swlaps" style="max-height:170px;overflow-y:auto;"></div>
+      </div>
+      <!-- Countdown -->
+      <div style="display:none;flex:1;overflow-y:auto;align-items:center;justify-content:flex-start;flex-direction:column;padding-top:10px;" id="tcd">
+        <div class="cdtime" id="cdt">00:00:00</div>
+        <div style="display:flex;align-items:center;gap:6px;justify-content:center;margin-bottom:12px;color:rgba(255,255,255,.5);font-size:11px;">
+          <input class="cd-inp" id="cdh" type="number" min="0" max="23" value="0" placeholder="HH"><span style="color:#fff;font-size:20px;">:</span>
+          <input class="cd-inp" id="cdm" type="number" min="0" max="59" value="5" placeholder="MM"><span style="color:#fff;font-size:20px;">:</span>
+          <input class="cd-inp" id="cds2" type="number" min="0" max="59" value="0" placeholder="SS">
+        </div>
+        <div class="swbtns">
+          <button class="swbtn" style="background:rgba(255,255,255,.08);color:#fff;" onclick="cdrst()">Reset</button>
+          <button class="swbtn" style="background:#a855f7;color:#fff;" id="cdbtn" onclick="cdtog()">Start</button>
+        </div>
+        <div id="cdring" style="display:none;color:#FCD116;font-size:22px;font-weight:700;text-align:center;animation:sunG 1s ease-in-out infinite alternate;">⏰ TIME'S UP!</div>
+      </div>
+    </div>
+
+    <!-- ══ NOTES ══ -->
+    <div class="apg" id="ap-no" style="background:#f5f5e8;">
+      <div class="tbar"><button class="bk" onclick="cA('ap-no')">← Home</button><span class="tbtl">Notes</span><button style="background:none;border:none;color:#0038A8;font-size:18px;cursor:pointer;" onclick="nnote()">✏️</button></div>
+      <div class="abody"><div id="nlist"></div></div>
+      <div id="noted">
+        <div class="nehdr">
+          <button class="nedn" style="color:#0038A8;" onclick="cned()">✓ Done</button>
+          <input class="neti" id="neti" placeholder="Title" maxlength="80">
+          <button class="nedn" style="color:#CE1126;" onclick="delnote()">🗑</button>
+        </div>
+        <textarea class="nebi" id="nebi" placeholder="Start writing…" style="flex:1;"></textarea>
+      </div>
+    </div>
+
+    <!-- ══ FILES ══ -->
+    <div class="apg" id="ap-fi" style="background:#f0f2f8;">
+      <div class="tbar"><button class="bk" onclick="cA('ap-fi')">← Home</button><span class="tbtl">Files</span><span></span></div>
+      <div class="abody">
+        <div class="ftabs"><button class="ftab on" onclick="ffilt('all',this)">All</button><button class="ftab" onclick="ffilt('doc',this)">Documents</button><button class="ftab" onclick="ffilt('img',this)">Images</button><button class="ftab" onclick="ffilt('vid',this)">Videos</button></div>
+        <div class="fgrp" id="flist"></div>
+      </div>
+    </div>
+
+    <!-- ══ STORE ══ -->
+    <div class="apg" id="ap-st" style="background:#f0f2f8;">
+      <div class="tbar"><button class="bk" onclick="cA('ap-st')">← Home</button><span class="tbtl">🏪 Store</span><span></span></div>
+      <div class="abody">
+        <input class="store-search" id="storeSearch" placeholder="Search apps…" oninput="filterStore(this.value)">
+        <div class="stabs"><button class="stab on" onclick="storeTab('all',this)">All</button><button class="stab" onclick="storeTab('game',this)">Games</button><button class="stab" onclick="storeTab('social',this)">Social</button><button class="stab" onclick="storeTab('finance',this)">Finance</button><button class="stab" onclick="storeTab('tools',this)">Tools</button></div>
+        <div id="storelist"></div>
+      </div>
+    </div>
+
+    <!-- ══ VIDEO PLAYER ══ -->
+    <div class="apg" id="ap-vp" style="background:#000;">
+      <div class="sb" style="position:relative;height:40px;background:#0a0a14;flex-shrink:0;"><span style="font-size:12px;font-weight:700;">9:41</span><div style="display:flex;gap:8px;align-items:center;font-size:10px;"><button onclick="loadVidFile()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;font-size:10px;padding:2px 8px;cursor:pointer;font-family:'Exo 2',sans-serif;">📁 Load</button><button class="bk" style="color:#a855f7;font-size:12px;" onclick="cA('ap-vp')">🏠</button></div></div>
+      <input type="file" id="vpFileIn" accept="video/*" style="display:none;" onchange="onVpFile(event)">
+      <video id="vpvid" controls style="width:100%;background:#000;max-height:280px;flex-shrink:0;"></video>
+      <div style="flex:1;display:flex;flex-direction:column;padding:14px;background:#0a0a14;color:#fff;gap:10px;overflow-y:auto;">
+        <div style="font-size:14px;font-weight:700;" id="vpname">No video loaded</div>
+        <div style="font-size:12px;opacity:.5;" id="vpmeta">Tap "📁 Load" to open a video file</div>
+        <div id="vpplaylist" style="margin-top:6px;"></div>
+        <button onclick="loadVidFile()" style="background:linear-gradient(135deg,#6b21a8,#a855f7);border:none;color:#fff;padding:12px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Exo 2',sans-serif;margin-top:auto;">📁 Load Video File</button>
+      </div>
+    </div>
+
+    <!-- ══ RECENTS OVERLAY ══ -->
+    <div id="recov">
+      <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,.4);text-transform:uppercase;font-family:'Share Tech Mono',monospace;align-self:flex-start;">Recent Apps</div>
+      <div style="flex:1;overflow-y:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;" id="rcards"></div>
+      <button onclick="clearRecents()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;padding:8px 24px;border-radius:20px;font-family:'Exo 2',sans-serif;font-size:13px;cursor:pointer;">✕ Clear All</button>
+    </div>
+
+    <!-- ══ VOLUME OVERLAY ══ -->
+    <div id="volov">
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.5);font-family:'Share Tech Mono',monospace;margin-bottom:4px;">VOLUME</div>
+      <div class="volrow"><span>🎵</span><input type="range" min="0" max="100" id="volMedia" value="80" oninput="applyVol(this)"><span id="volPct">80%</span></div>
+      <div class="volrow"><span>🔔</span><input type="range" min="0" max="100" id="volRing" value="70"><span>Ring</span></div>
+    </div>
+
+    <!-- ══ POWER MENU ══ -->
+    <div id="pwrmenu">
+      <div style="font-size:11px;letter-spacing:2px;color:rgba(255,255,255,.35);font-family:'Share Tech Mono',monospace;">POWER OPTIONS</div>
+      <button class="pmitem" onclick="doLock()">🔒 Lock Screen</button>
+      <button class="pmitem" id="restartBtn"
+        onpointerdown="startRestartHold(this)"
+        onpointerup="cancelRestartHold(this)"
+        onpointerleave="cancelRestartHold(this)"
+        onpointercancel="cancelRestartHold(this)">
+        🔄 Restart
+        <span id="restartHoldBar" style="position:absolute;bottom:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,#FCD116,#CE1126);border-radius:0 0 10px 10px;transition:none;"></span>
+      </button>
+      <div style="font-size:9px;color:rgba(255,255,255,.2);text-align:center;letter-spacing:1px;font-family:'Share Tech Mono',monospace;margin-top:-6px;margin-bottom:2px;">HOLD 3s = FORCE RESET</div>
+      <button class="pmitem" style="color:#CE1126;" onclick="doOff()">⏻ Power Off</button>
+      <button onclick="hidePM()" style="background:none;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.5);border-radius:10px;padding:8px 20px;font-family:'Exo 2',sans-serif;cursor:pointer;font-size:12px;margin-top:4px;">Cancel</button>
+    </div>
+
+    <!-- ══ FORCE RESET OVERLAYS ══ -->
+    <!-- Glitch freeze overlay -->
+    <div id="fr-glitch" style="display:none;position:absolute;inset:0;z-index:1500;pointer-events:all;"></div>
+
+    <!-- Black screen overlay -->
+    <div id="fr-black" style="display:none;position:absolute;inset:0;z-index:1600;background:#000;"></div>
+
+    <!-- Boot no bar overlay -->
+    <div id="fr-boot1" style="display:none;position:absolute;inset:0;z-index:1700;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+      <div style="width:68px;height:68px;animation:sunG 1s ease-in-out infinite alternate;">
+        <svg viewBox="0 0 100 100" width="68" height="68"><circle cx="50" cy="50" r="22" fill="#FCD116"/><g fill="#FCD116"><polygon points="50,4 54,28 46,28"/><polygon points="50,96 54,72 46,72"/><polygon points="4,50 28,54 28,46"/><polygon points="96,50 72,54 72,46"/><polygon points="18,18 37,34 29,42"/><polygon points="82,82 63,66 71,58"/><polygon points="82,18 66,37 58,29"/><polygon points="18,82 34,63 42,71"/></g><circle cx="30" cy="50" r="4" fill="#0038A8"/><circle cx="50" cy="34" r="4" fill="#0038A8"/><circle cx="65" cy="62" r="4" fill="#0038A8"/></svg>
+      </div>
+      <div style="font-size:26px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#0038A8,#FCD116,#CE1126);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">PHDROIDOS</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.3);letter-spacing:3px;font-family:'Share Tech Mono',monospace;">v1.0 · KIAN DEVS · 🇵🇭</div>
+      <!-- NO loading bar -->
+    </div>
+
+    <!-- System update screen 1 (0–89%) -->
+    <div id="fr-upd1" style="display:none;position:absolute;inset:0;z-index:1700;background:#0a0a18;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
+      <div style="font-size:36px;">⚙️</div>
+      <div style="font-size:16px;font-weight:700;color:#f0f4ff;letter-spacing:1px;">Updating System</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.4);font-family:'Share Tech Mono',monospace;" id="upd1msg">Preparing update...</div>
+      <div style="width:200px;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;">
+        <div id="upd1bar" style="height:100%;width:0%;background:linear-gradient(90deg,#0038A8,#FCD116);border-radius:2px;transition:width .3s ease;"></div>
+      </div>
+      <div style="font-size:22px;font-weight:300;font-family:'Share Tech Mono',monospace;color:#FCD116;" id="upd1pct">0%</div>
+    </div>
+
+    <!-- Boot with bar overlay -->
+    <div id="fr-boot2" style="display:none;position:absolute;inset:0;z-index:1700;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+      <div style="width:68px;height:68px;animation:sunG 1s ease-in-out infinite alternate;">
+        <svg viewBox="0 0 100 100" width="68" height="68"><circle cx="50" cy="50" r="22" fill="#FCD116"/><g fill="#FCD116"><polygon points="50,4 54,28 46,28"/><polygon points="50,96 54,72 46,72"/><polygon points="4,50 28,54 28,46"/><polygon points="96,50 72,54 72,46"/><polygon points="18,18 37,34 29,42"/><polygon points="82,82 63,66 71,58"/><polygon points="82,18 66,37 58,29"/><polygon points="18,82 34,63 42,71"/></g><circle cx="30" cy="50" r="4" fill="#0038A8"/><circle cx="50" cy="34" r="4" fill="#0038A8"/><circle cx="65" cy="62" r="4" fill="#0038A8"/></svg>
+      </div>
+      <div style="font-size:26px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,#0038A8,#FCD116,#CE1126);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">PHDROIDOS</div>
+      <div style="font-size:10px;color:rgba(255,255,255,.3);letter-spacing:3px;font-family:'Share Tech Mono',monospace;">v1.0 · KIAN DEVS · 🇵🇭</div>
+      <div style="width:130px;height:2px;background:rgba(255,255,255,.08);border-radius:1px;margin-top:8px;overflow:hidden;">
+        <div id="fr-bfill" style="height:100%;width:0%;background:linear-gradient(90deg,#0038A8,#FCD116);border-radius:1px;"></div>
+      </div>
+    </div>
+
+    <!-- System update screen 2 (90–100%) -->
+    <div id="fr-upd2" style="display:none;position:absolute;inset:0;z-index:1700;background:#0a0a18;flex-direction:column;align-items:center;justify-content:center;gap:16px;">
+      <div style="font-size:36px;animation:spin 1.5s linear infinite;">⚙️</div>
+      <div style="font-size:16px;font-weight:700;color:#f0f4ff;letter-spacing:1px;">Applying Update</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.4);font-family:'Share Tech Mono',monospace;" id="upd2msg">Finalizing...</div>
+      <div style="width:200px;height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;">
+        <div id="upd2bar" style="height:100%;width:90%;background:linear-gradient(90deg,#0038A8,#2ea84f);border-radius:2px;transition:width .4s ease;"></div>
+      </div>
+      <div style="font-size:22px;font-weight:300;font-family:'Share Tech Mono',monospace;color:#2ea84f;" id="upd2pct">90%</div>
+    </div>
+
+    <!-- ══ NAV BAR ══ -->
+    <div class="navbar">
+      <button class="navbtn" onclick="navBack()" title="Back"><div class="nav-back"></div></button>
+      <button class="navbtn" onclick="navHome()" title="Home"><div class="nav-home"></div></button>
+      <button class="navbtn" onclick="navRec()" title="Recents"><div class="nav-rec"></div></button>
+    </div>
+  </div>
+
+  <!-- Power (right) -->
+  <div class="side-r">
+    <div class="pwrbtn" onclick="pressPwr()" title="Power"></div>
+  </div>
+</div>
+
+<style>
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glitch1{0%{clip-path:inset(20% 0 60% 0);transform:translate(-4px,0);}25%{clip-path:inset(70% 0 5% 0);transform:translate(4px,0);}50%{clip-path:inset(40% 0 30% 0);transform:translate(-2px,2px);}75%{clip-path:inset(5% 0 80% 0);transform:translate(3px,-1px);}100%{clip-path:inset(55% 0 10% 0);transform:translate(-4px,0);}}
+@keyframes glitch2{0%{clip-path:inset(60% 0 10% 0);transform:translate(4px,0);opacity:.8;}33%{clip-path:inset(10% 0 70% 0);transform:translate(-4px,1px);opacity:.6;}66%{clip-path:inset(30% 0 40% 0);transform:translate(2px,-2px);opacity:.9;}100%{clip-path:inset(80% 0 5% 0);transform:translate(-3px,0);opacity:.7;}}
+@keyframes scanline{0%{top:-10%;}100%{top:110%;}}
+.fr-glitch-layer{position:absolute;inset:0;background:inherit;pointer-events:none;}
+</style>
+
+<script>
+const $=id=>document.getElementById(id);
+const f2=n=>String(n).padStart(2,'0');
+const SH=el=>{if(el)el.style.display='flex';};
+const HI=el=>{if(el)el.style.display='none';};
+
+/* ── APP META for recents ── */
+const APPMETA={
+  'ap-ph':{name:'Phone',ico:'📞',bg:'#1a6634'},
+  'ap-ms':{name:'Messages',ico:'💬',bg:'#0052cc'},
+  'ap-ca':{name:'Camera',ico:'📷',bg:'#1c1c30'},
+  'ap-se':{name:'Settings',ico:'⚙️',bg:'#3a3a4a'},
+  'ap-cl':{name:'Calculator',ico:'🔢',bg:'#7a1e1e'},
+  'ap-wx':{name:'Weather',ico:'🌤️',bg:'#0a5f8a'},
+  'ap-mu':{name:'Music',ico:'🎵',bg:'#6b21a8'},
+  'ap-br':{name:'Browser',ico:'🌐',bg:'#003880'},
+  'ap-ga':{name:'Gallery',ico:'🖼️',bg:'#b45309'},
+  'ap-ck':{name:'Clock',ico:'🕐',bg:'#111'},
+  'ap-no':{name:'Notes',ico:'📝',bg:'#854d0e'},
+  'ap-fi':{name:'Files',ico:'📁',bg:'#155e75'},
+  'ap-st':{name:'Store',ico:'🏪',bg:'#0038A8'},
+  'ap-vp':{name:'Video',ico:'🎬',bg:'#6b21a8'},
+};
+
+/* ── TIME ── */
+function tick(){
+  const n=new Date(),h=f2(n.getHours()),m=f2(n.getMinutes()),s=f2(n.getSeconds()),ts=h+':'+m;
+  $('sbt').textContent=ts;
+  const lt=$('ltime');if(lt)lt.textContent=ts;
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const mos=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const ld=$('ldate');if(ld)ld.textContent=days[n.getDay()].toUpperCase()+', '+mos[n.getMonth()].toUpperCase()+' '+n.getDate();
+  const cf=$('cft');if(cf)cf.textContent=h+':'+m+':'+s;
+  const cfd=$('cfd');if(cfd)cfd.textContent=days[n.getDay()].toUpperCase()+' · '+mos[n.getMonth()].toUpperCase()+' '+n.getDate();
+  const off=-n.getTimezoneOffset()/60;
+  function wt(id,utc){const el=$(id);if(!el)return;const nd=new Date(n.getTime()+(utc-off)*3600000);el.textContent=f2(nd.getHours())+':'+f2(nd.getMinutes());}
+  wt('wt8',8);wt('wt9',9);wt('wtn5',-5);wt('wt0',0);wt('wt4',4);wt('wt8b',8);
+}
+tick();setInterval(tick,1000);
+
+/* ── BOOT ── */
+(function(){
+  SH($('boot'));
+  let w=0;const iv=setInterval(()=>{w+=2;$('bfill').style.width=w+'%';if(w>=100)clearInterval(iv);},72);
+  setTimeout(()=>{HI($('boot'));SH($('lock'));},3800);
+})();
+$('lock').addEventListener('click',()=>{HI($('lock'));SH($('home'));});
+
+/* ── RECENTS ── */
+let recStack=[];
+function oA(id){
+  HI($('home'));
+  HI($('recov'));
+  // hide all other apps
+  document.querySelectorAll('.apg').forEach(a=>a.id!==id&&HI(a));
+  SH($(id));
+  // track
+  recStack=recStack.filter(x=>x!==id);
+  recStack.unshift(id);
+  if(recStack.length>6)recStack.pop();
+  // per-app init
+  if(id==='ap-ca')scam();
+  if(id==='ap-ms')rthr();
+  if(id==='ap-ga')rgal();
+  if(id==='ap-no')rnotes();
+  if(id==='ap-fi')rfiles('all');
+  if(id==='ap-mu')rqueue();
+  if(id==='ap-st')rstore('all');
+}
+function cA(id){
+  HI($(id));
+  if(id==='ap-ca')stopcam();
+  SH($('home'));
+}
+function navHome(){
+  HI($('recov'));document.querySelectorAll('.apg').forEach(HI);
+  HI($('callOv'));HI($('pwrmenu'));HI($('volov'));
+  SH($('home'));
+}
+function navBack(){
+  if($('pwrmenu').style.display==='flex'){HI($('pwrmenu'));return;}
+  if($('volov').style.display==='flex'){HI($('volov'));return;}
+  if($('recov').style.display==='flex'){HI($('recov'));return;}
+  if($('lbox')&&$('lbox').style.display==='flex'){clb();return;}
+  if($('noted')&&$('noted').style.display==='flex'){cned();return;}
+  if($('chatV')&&$('chatV').style.display==='flex'){cchat();return;}
+  if($('callOv')&&$('callOv').style.display==='flex'){endCall();return;}
+  const open=document.querySelector('.apg[style*="flex"]');
+  if(open){cA(open.id);return;}
+}
+function navRec(){
+  if($('recov').style.display==='flex'){HI($('recov'));return;}
+  if(recStack.length===0){return;}
+  $('rcards').innerHTML=recStack.map(id=>{
+    const m=APPMETA[id]||{name:id,ico:'📱',bg:'#333'};
+    return`<div class="rcard" style="width:88%;">
+      <div class="rcard-hdr"><span class="rcard-ico">${m.ico} ${m.name}</span><button class="rcard-x" onclick="event.stopPropagation();rmRec('${id}')">✕</button></div>
+      <div class="rcard-prev" style="background:${m.bg}20;" onclick="swRec('${id}')">${m.ico}</div>
+    </div>`;
+  }).join('');
+  SH($('recov'));
+}
+function swRec(id){HI($('recov'));document.querySelectorAll('.apg').forEach(HI);HI($('home'));SH($(id));}
+function rmRec(id){recStack=recStack.filter(x=>x!==id);navRec();}
+function clearRecents(){recStack=[];HI($('recov'));}
+
+/* ── POWER BUTTON ── */
+function pressPwr(){
+  if($('pwrmenu').style.display==='flex'){HI($('pwrmenu'));return;}
+  SH($('pwrmenu'));
+}
+function hidePM(){HI($('pwrmenu'));}
+function doLock(){HI($('pwrmenu'));document.querySelectorAll('.apg').forEach(HI);HI($('home'));SH($('lock'));}
+function doRestart(){HI($('pwrmenu'));HI($('lock'));HI($('home'));document.querySelectorAll('.apg,.pg').forEach(HI);SH($('boot'));$('bfill').style.width='0';let w=0;const iv=setInterval(()=>{w+=2;$('bfill').style.width=w+'%';if(w>=100)clearInterval(iv);},72);setTimeout(()=>{HI($('boot'));SH($('lock'));},3800);}
+
+/* ── HOLD RESTART = FORCE RESET (3 second hold) ── */
+let restartHoldTimer=null,restartHoldHint=null,restartHoldRaf=null,restartHoldStart=null;
+const RESTART_HOLD_MS=3000;
+
+function startRestartHold(btn){
+  if(frRunning)return;
+  const bar=$('restartHoldBar');
+  bar.style.transition='none';bar.style.width='0%';
+  restartHoldStart=performance.now();
+
+  function animBar(now){
+    const elapsed=now-restartHoldStart;
+    const pct=Math.min(100,(elapsed/RESTART_HOLD_MS)*100);
+    bar.style.width=pct+'%';
+    if(pct<100)restartHoldRaf=requestAnimationFrame(animBar);
+  }
+  restartHoldRaf=requestAnimationFrame(animBar);
+
+  // hint label at 1s
+  restartHoldHint=setTimeout(()=>{
+    if(btn)btn.childNodes[0].textContent='⚠️ Force Reset…';
+  },1000);
+
+  // trigger force reset at 3s
+  restartHoldTimer=setTimeout(()=>{
+    cancelAnimationFrame(restartHoldRaf);restartHoldRaf=null;
+    bar.style.width='100%';
+    resetRestartBtn(btn);
+    HI($('pwrmenu'));
+    restartHoldStart=null;
+    startForceReset();
+  },RESTART_HOLD_MS);
+}
+
+function cancelRestartHold(btn){
+  const wasHolding=!!restartHoldStart;
+  const elapsed=restartHoldStart?performance.now()-restartHoldStart:0;
+  clearTimeout(restartHoldTimer);restartHoldTimer=null;
+  clearTimeout(restartHoldHint);restartHoldHint=null;
+  cancelAnimationFrame(restartHoldRaf);restartHoldRaf=null;
+  resetRestartBtn(btn);
+  restartHoldStart=null;
+  // short tap (< 3s) → normal restart
+  if(!frRunning&&wasHolding&&elapsed>80&&elapsed<RESTART_HOLD_MS){doRestart();}
+}
+
+function resetRestartBtn(btn){
+  const bar=$('restartHoldBar');
+  bar.style.transition='width .3s ease';bar.style.width='0%';
+  setTimeout(()=>{bar.style.transition='none';},300);
+  if(btn)btn.childNodes[0].textContent='🔄 Restart';
+}
+function doOff(){HI($('pwrmenu'));const s=document.querySelector('.shell');s.style.transition='opacity .8s';s.style.opacity='0';setTimeout(()=>{s.style.opacity='1';s.style.transition='';HI($('lock'));HI($('home'));document.querySelectorAll('.apg,.pg').forEach(HI);SH($('boot'));$('bfill').style.width='0';let w=0;const iv=setInterval(()=>{w+=2;$('bfill').style.width=w+'%';if(w>=100)clearInterval(iv);},72);setTimeout(()=>{HI($('boot'));SH($('lock'));},3800);},900);}
+
+/* ── VOLUME ── */
+let volLevel=80;
+function volChg(d){
+  volLevel=Math.min(100,Math.max(0,volLevel+d));
+  $('volPct').textContent=volLevel+'%';$('volMedia').value=volLevel;
+  $('sbvol').textContent=volLevel===0?'🔇':volLevel<40?'🔈':volLevel<75?'🔉':'🔊';
+  if(muAudio)muAudio.volume=volLevel/100;
+  SH($('volov'));clearTimeout(volTimer);volTimer=setTimeout(()=>HI($('volov')),2500);
+}
+let volTimer=null;
+function applyVol(inp){volLevel=+inp.value;$('volPct').textContent=volLevel+'%';if(muAudio)muAudio.volume=volLevel/100;}
+function setVol(v,t){if(t==='ring')$('ringVol').textContent=v+'%';if(t==='media'){$('mediaVol').textContent=v+'%';volLevel=+v;if(muAudio)muAudio.volume=volLevel/100;}}
+
+/* ── PHONE ── */
+let dstr='',ctmr=null,csec=0;
+const callLog=[];
+function dp(d){dstr+=d;$('dnum').textContent=dstr||'\u200B';}
+function dpb(){dstr=dstr.slice(0,-1);$('dnum').textContent=dstr||'\u200B';}
+function phTab(tab,btn){
+  document.querySelectorAll('#phtab button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  $('ph-dial').style.display=tab==='dial'?'flex':'none';
+  $('ph-hist').style.display=tab==='hist'?'flex':'none';
+  if(tab==='hist')renderHist();
+}
+function renderHist(){
+  const all=[...callLog,...[
+    {name:'Mama',num:'0917-123-4567',type:'in',t:'9:30',dur:'2:34'},
+    {name:'Barkada',num:'0928-765-4321',type:'out',t:'8:15',dur:'10:12'},
+    {name:'Unknown',num:'02-8123-4567',type:'miss',t:'Fri',dur:''},
+    {name:'Kuya',num:'0956-321-0000',type:'in',t:'Thu',dur:'5:02'},
+  ]];
+  $('hlist').innerHTML=all.map(c=>{
+    const ico=c.type==='in'?'📥':c.type==='out'?'📤':'📵';
+    const col=c.type==='miss'?'#CE1126':'#1a2e1a';
+    return`<div class="hitem"><div class="hico">${ico}</div><div class="hin"><div class="hname" style="color:${c.type==='miss'?'#CE1126':'#1a1a2e'}">${c.name}</div><div class="hdet">${c.num}${c.dur?' · '+c.dur:''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;"><div class="htime">${c.t}</div><button onclick="dp('${c.num.replace(/\D/g,'')}');phTab('dial',document.querySelector('#phtab button'))" style="background:#e8f0ff;border:none;color:#0038A8;font-size:10px;padding:2px 8px;border-radius:10px;cursor:pointer;">Call</button></div></div>`;
+  }).join('');
+}
+function startCall(){
+  if(!dstr){$('dsub').textContent='Enter a number';return;}
+  SH($('callOv'));$('callName').textContent=dstr;$('callStat').textContent='CALLING...';csec=0;
+  const nm=dstr;
+  setTimeout(()=>{$('callStat').textContent='00:00';ctmr=setInterval(()=>{csec++;$('callStat').textContent=f2(Math.floor(csec/60))+':'+f2(csec%60);},1000);},2000);
+}
+function endCall(){
+  clearInterval(ctmr);
+  callLog.unshift({name:$('callName').textContent,num:$('callName').textContent,type:'out',t:f2(new Date().getHours())+':'+f2(new Date().getMinutes()),dur:f2(Math.floor(csec/60))+':'+f2(csec%60)});
+  HI($('callOv'));dstr='';$('dnum').textContent='\u200B';
+}
+function tmute(b){b.textContent=b.textContent==='🎙️'?'🔇':'🎙️';}
+
+/* ── MESSAGES ── */
+const contacts=[
+  {id:-1,n:'PHBot AI 🤖',e:'🤖',c:'linear-gradient(135deg,#0038A8,#a855f7)',isAI:true,msgs:[{me:false,t:'Now',tx:'Hi! I\'m PHBot, your AI assistant. Ask me anything! 🇵🇭'}]},
+  {id:0,n:'Mama',e:'M',c:'linear-gradient(135deg,#0038A8,#0052cc)',msgs:[{me:false,t:'9:30',tx:'Kumain ka na ba anak? 🍚'},{me:false,t:'9:31',tx:'Huwag kalimutang mag-almusal ha!'}]},
+  {id:1,n:'Barkada 🔥',e:'B',c:'linear-gradient(135deg,#CE1126,#ff3355)',msgs:[{me:false,t:'8:15',tx:'Bro tara dota mamaya!'},{me:true,t:'8:16',tx:'Oo tara, anong oras?'},{me:false,t:'8:17',tx:'7pm sa usual server'}]},
+  {id:2,n:'Kuya',e:'K',c:'linear-gradient(135deg,#1a6634,#2ea84f)',msgs:[{me:false,t:'Fri',tx:'Send mo na yung files bro'}]},
+  {id:3,n:'Ate',e:'A',c:'linear-gradient(135deg,#6b21a8,#a855f7)',msgs:[{me:false,t:'Thu',tx:'Huy, birthday ni Lola bukas ha 🎂'}]},
+];
+const reps=['Sige! 😊','Oo naman!','Hehe ok!','Grabe ka! 😂','👍','Salamat!','Teka muna.','Lol 😆','Sus haha.','Ay nako! 🙈','Wow talaga?'];
+let acid=-1;
+function rthr(){$('tlist').innerHTML=contacts.map((c,i)=>{const l=c.msgs[c.msgs.length-1];const aiBadge=c.isAI?'<div style="font-size:9px;background:linear-gradient(135deg,#0038A8,#a855f7);color:#fff;padding:1px 5px;border-radius:6px;margin-top:2px;">AI</div>':'';return`<div class="titem" onclick="ochat(${i})"><div class="tav" style="background:${c.c};font-size:${c.isAI?'20px':'18px'}">${c.e}</div><div class="tinfo"><div class="tname" style="display:flex;align-items:center;gap:6px;">${c.n}${aiBadge}</div><div class="tprev">${l.me?'You: ':''} ${l.tx.replace(/<[^>]*>/g,'')}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><div style="font-size:10px;color:#bbb;font-family:'Share Tech Mono',monospace;">${l.t}</div>${!l.me&&!l.read?'<div class="tunread"></div>':''}</div></div>`;}).join('');}
+function ochat(i){acid=i;const c=contacts[i];c.msgs.forEach(m=>m.read=true);$('thrlist').style.display='none';SH($('chatV'));const h=$('chav');h.textContent=c.e;h.style.cssText=`background:${c.c};width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:${c.isAI?'18px':'15px'};font-weight:800;color:#fff;flex-shrink:0;`;$('chn').textContent=c.n;rmsgs();setTimeout(()=>{const cm=$('cmsgs');cm.scrollTop=cm.scrollHeight;},50);}
+function rmsgs(){const c=contacts[acid];$('cmsgs').innerHTML=c.msgs.map(m=>`<div class="mrow ${m.me?'me':''}"><div class="bub ${m.me?'me':'them'}">${m.tx}<div class="bt">${m.t}</div></div></div>`).join('');}
+function cchat(){HI($('chatV'));$('thrlist').style.display='block';rthr();acid=-1;}
+function ckd(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sndmsg();}}
+function sndmsg(){
+  const inp=$('cin'),tx=inp.value.trim();if(!tx||acid<0)return;
+  const n=new Date(),t=f2(n.getHours())+':'+f2(n.getMinutes());
+  contacts[acid].msgs.push({me:true,t,tx,read:true});inp.value='';rmsgs();
+  const cm=$('cmsgs');cm.scrollTop=cm.scrollHeight;
+  if(contacts[acid].isAI){
+    // typing indicator
+    const typId='typ-'+Date.now();
+    contacts[acid].msgs.push({me:false,t,tx:'<span id="'+typId+'" style="opacity:.5;font-style:italic;">PHBot is typing…</span>',read:true,isTyping:true});
+    rmsgs();cm.scrollTop=cm.scrollHeight;
+    // build history for API
+    const history=contacts[acid].msgs
+      .filter(m=>!m.isTyping)
+      .slice(-12)
+      .map(m=>({role:m.me?'user':'assistant',content:m.tx}));
+    fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:300,
+        system:'You are PHBot, a friendly AI assistant built into PHDroidOS, a Filipino-themed Android simulator. You help the user with anything they need. Keep replies short and conversational — like a text message. You can mix Tagalog and English naturally (Taglish). Be warm, helpful, and a bit playful. 🇵🇭',
+        messages:history
+      })
+    })
+    .then(r=>r.json())
+    .then(data=>{
+      const reply=(data.content&&data.content[0]&&data.content[0].text)||'Sorry, I couldn\'t respond right now. 😅';
+      contacts[acid].msgs=contacts[acid].msgs.filter(m=>!m.isTyping);
+      contacts[acid].msgs.push({me:false,t:f2(new Date().getHours())+':'+f2(new Date().getMinutes()),tx:reply,read:true});
+      rmsgs();cm.scrollTop=cm.scrollHeight;
+    })
+    .catch(()=>{
+      contacts[acid].msgs=contacts[acid].msgs.filter(m=>!m.isTyping);
+      contacts[acid].msgs.push({me:false,t,tx:'Oops! Hindi ako makatugon ngayon. Try ulit mamaya! 😅',read:true});
+      rmsgs();cm.scrollTop=cm.scrollHeight;
+    });
+  }else{
+    setTimeout(()=>{const r=reps[Math.floor(Math.random()*reps.length)];contacts[acid].msgs.push({me:false,t,tx:r,read:true});rmsgs();cm.scrollTop=cm.scrollHeight;},800+Math.random()*1200);
+  }
+}
+
+/* ── CAMERA ── */
+let cstream=null,cface='environment',camMode='photo',mediaRec=null,recChunks=[],isRec=false,recSec=0,recIv=null;
+async function scam(){
+  try{cstream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cface},audio:true});$('cvid').srcObject=cstream;}
+  catch(e){console.log('cam unavailable:',e);}
+}
+function stopcam(){if(cstream){cstream.getTracks().forEach(t=>t.stop());cstream=null;}if(isRec)stopRec();}
+function setCamMode(m){camMode=m;['mPhoto','mVideo','mPor'].forEach(id=>$(id).classList.remove('on'));if(m==='photo')$('mPhoto').classList.add('on');if(m==='video')$('mVideo').classList.add('on');if(m==='portrait')$('mPor').classList.add('on');if(isRec&&m!=='video')stopRec();}
+function snapOrRec(){if(camMode==='video'){isRec?stopRec():startRec();}else snap();}
+function snap(){
+  const v=$('cvid');if(!v.srcObject)return;
+  const c=$('ccvs');c.width=v.videoWidth||320;c.height=v.videoHeight||480;
+  c.getContext('2d').drawImage(v,0,0);const url=c.toDataURL('image/jpeg',.88);
+  const fo=$('fov');fo.style.opacity='1';setTimeout(()=>fo.style.opacity='0',200);
+  addToStrip(url,'photo');galItems.unshift({type:'photo',src:url,lbl:'Camera Photo'});
+}
+function addToStrip(url,type){
+  const strip=$('cstrip');const wrap=document.createElement('div');wrap.className='cth-wrap';
+  if(type==='photo'){
+    const img=document.createElement('img');img.className='cth';img.src=url;wrap.appendChild(img);
+  }else{
+    const d=document.createElement('div');d.className='cth';d.style.cssText='background:#CE1126;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;border-radius:7px;width:46px;height:46px;';d.textContent='▶';d.onclick=()=>{$('vpvid').src=url;oA('ap-vp');};wrap.appendChild(d);
+  }
+  const del=document.createElement('button');del.className='cth-del';del.textContent='✕';del.onclick=()=>wrap.remove();wrap.appendChild(del);
+  if(type==='photo'){
+    const dl=document.createElement('button');dl.className='cth-dl';dl.textContent='↓';dl.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='phdroid_'+Date.now()+'.jpg';a.click();};wrap.appendChild(dl);
+  }
+  strip.prepend(wrap);
+}
+function startRec(){
+  if(!cstream)return;
+  recChunks=[];
+  try{mediaRec=new MediaRecorder(cstream,{mimeType:'video/webm'});}catch(e){mediaRec=new MediaRecorder(cstream);}
+  mediaRec.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data);};
+  mediaRec.onstop=()=>{
+    const blob=new Blob(recChunks,{type:'video/webm'});
+    const url=URL.createObjectURL(blob);
+    addToStrip(url,'video');galItems.unshift({type:'video',src:url,lbl:'Video'});
+  };
+  mediaRec.start(200);isRec=true;recSec=0;
+  $('shutterBtn').classList.add('rec');$('shutterBtn').textContent='⏹';
+  SH($('recind'));
+  recIv=setInterval(()=>{recSec++;$('rectime').textContent=f2(Math.floor(recSec/60))+':'+f2(recSec%60);},1000);
+}
+function stopRec(){if(mediaRec&&mediaRec.state!=='inactive')mediaRec.stop();isRec=false;$('shutterBtn').classList.remove('rec');$('shutterBtn').textContent='';HI($('recind'));clearInterval(recIv);}
+function fliP(){cface=cface==='user'?'environment':'user';stopcam();scam();}
+function tflash(){const b=$('flbtn');b.textContent=b.textContent==='⚡'?'⚡🟡':'⚡';}
+
+/* ── CALCULATOR ── */
+let cv='',co='',cp='',cnew=true,cex='',sciOn=false;
+function tSci(){sciOn=!sciOn;$('sciPad').classList.toggle('show',sciOn);const btn=$('sciToggle');btn.style.background=sciOn?'rgba(160,192,255,.25)':'rgba(160,192,255,.1)';btn.style.borderColor=sciOn?'rgba(160,192,255,.7)':'rgba(160,192,255,.3)';btn.textContent=sciOn?'𝑓(𝑥) Scientific  ✓':'𝑓(𝑥) Scientific';}
+function sck(f){
+  const v=parseFloat(cv||'0');let r;
+  try{
+    if(f==='sin')r=Math.sin(v*Math.PI/180);
+    else if(f==='cos')r=Math.cos(v*Math.PI/180);
+    else if(f==='tan')r=Math.tan(v*Math.PI/180);
+    else if(f==='√')r=Math.sqrt(v);
+    else if(f==='ln')r=Math.log(v);
+    else if(f==='log')r=Math.log10(v);
+    else if(f==='x²')r=v*v;
+    else if(f==='1/x')r=1/v;
+    else if(f==='π'){cv='3.14159265358979';updC();return;}
+    else if(f==='e'){cv='2.71828182845904';updC();return;}
+    else if(f==='('||f===')'){cv+=(f==='('?' ( ':' ) ');updC();return;}
+    if(isNaN(r)||!isFinite(r)){cv='Error';}else{cv=String(parseFloat(r.toFixed(10)));}
+    $('cex').textContent=f+'('+v+') =';cnew=true;updC();
+  }catch(e){cv='Error';updC();}
+}
+function ck(k){
+  const ve=$('cvl'),ee=$('cex');
+  if(k==='C'){cv='';co='';cp='';cnew=true;cex='';ve.textContent='0';ee.textContent='';return;}
+  if(k==='+/-'){cv=String(-parseFloat(cv||'0'));updC();return;}
+  if(k==='%'){cv=String(parseFloat(cv||'0')/100);updC();return;}
+  if(['÷','×','−','-','+'].includes(k)){if(cv===''&&cp==='')return;if(cp!==''&&!cnew)cv=String(calcOp(parseFloat(cp),parseFloat(cv),co));cp=cv||cp;co=k;cnew=true;cex=cp+' '+k;ee.textContent=cex;ve.textContent=cp;return;}
+  if(k==='='){if(cp===''||co==='')return;const r=calcOp(parseFloat(cp),parseFloat(cv||cp),co);ee.textContent=cex+' '+(cv||cp)+' =';cv=String(parseFloat(r.toFixed(10)));updC();cp='';co='';cnew=true;return;}
+  if(k==='.'){if(cnew){cv='0.';cnew=false;}else if(!cv.includes('.'))cv+='.';updC();return;}
+  if(cnew){cv=k;cnew=false;}else cv=cv==='0'?k:cv+k;updC();
+}
+function updC(){const ve=$('cvl');ve.textContent=cv||'0';ve.style.fontSize=cv.length>10?'32px':cv.length>7?'44px':'54px';}
+function calcOp(a,b,op){switch(op){case'÷':return b===0?NaN:a/b;case'×':return a*b;case'-':case'−':return a-b;case'+':return a+b;}return b;}
+
+/* ── SETTINGS ── */
+let langFil=false;
+function toggleLang(tog){langFil=!langFil;tog.classList.toggle('on',langFil);$('langVal').textContent=langFil?'Filipino':'English';$('greetName').textContent=langFil?'👋':'👋';}
+function setVol(v,t){if(t==='ring')$('ringVol').textContent=v+'%';if(t==='media'){$('mediaVol').textContent=v+'%';volLevel=+v;if(muAudio)muAudio.volume=volLevel/100;}}
+let tapAboutCount=0,devUnlocked=false;
+function tapAbout(){tapAboutCount++;if(tapAboutCount>=7&&!devUnlocked){devUnlocked=true;alert('Developer options enabled!');tapAboutCount=0;}}
+
+/* ── MUSIC ── */
+const muAudio=$('muAudio');
+let muTracks=[
+  {ti:'Pag-ibig Ko',ar:'OPM Classics',url:null,e:'🎵',bg:'linear-gradient(135deg,#6b21a8,#a855f7,#CE1126)'},
+  {ti:'Kahit Maputi Na',ar:'Rey Valera',url:null,e:'🎼',bg:'linear-gradient(135deg,#0038A8,#0091ff)'},
+  {ti:'Ikaw',ar:'Yeng Constantino',url:null,e:'🎤',bg:'linear-gradient(135deg,#CE1126,#ff6688)'},
+  {ti:"Ako'y Sa Iyo",ar:'Bituin Escalante',url:null,e:'🌟',bg:'linear-gradient(135deg,#1a6634,#2ea84f)'},
+],mtrk=0,mplay=false,muSim=null,muSimPos=0,muSimDur=225;
+function loadMuFile(){$('muFileIn').click();}
+function onMuFiles(e){
+  const files=Array.from(e.target.files);
+  files.forEach(f=>{
+    muTracks.unshift({ti:f.name.replace(/\.[^/.]+$/,''),ar:'Local File',url:URL.createObjectURL(f),e:'🎵',bg:'linear-gradient(135deg,#6b21a8,#a855f7)'});
+  });
+  strk(0);rqueue();
+}
+function rqueue(){
+  $('mqueue').innerHTML=muTracks.slice(0,8).map((t,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;${i===mtrk?'color:#a855f7':''}" onclick="strk(${i})"><div style="width:16px;text-align:center;font-size:11px;opacity:.4;font-family:'Share Tech Mono',monospace;">${i===mtrk&&mplay?'♪':i+1}</div><div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.ti}</div><div style="font-size:10px;opacity:.5;">${t.ar}</div></div></div>`).join('');
+}
+function strk(i){
+  mtrk=i;mplay=false;clearInterval(muSim);muSimPos=0;
+  const t=muTracks[i];
+  $('muti').textContent=t.ti;$('muart').textContent=t.ar;
+  const a=$('aart');a.textContent=t.e;a.style.background=t.bg;a.classList.remove('spin');
+  $('plybtn').textContent='▶';
+  if(t.url){muAudio.src=t.url;muAudio.load();}
+  else{muAudio.src='';muSimDur=200+Math.random()*100;muSimPos=0;$('mdur').textContent=fd(muSimDur);}
+  updPrg();rqueue();
+}
+function tplay(){
+  mplay=!mplay;$('plybtn').textContent=mplay?'⏸':'▶';
+  const a=$('aart');
+  if(mplay){
+    a.classList.add('spin');
+    if(muTracks[mtrk].url){muAudio.volume=volLevel/100;muAudio.play().catch(()=>{});}
+    else{muSim=setInterval(()=>{muSimPos+=.5;if(muSimPos>=muSimDur){muSimPos=0;nexttrk();return;}updPrg();},500);}
+  }else{
+    a.classList.remove('spin');
+    if(muTracks[mtrk].url)muAudio.pause();
+    else clearInterval(muSim);
+  }
+  rqueue();
+}
+function onAudioTick(){if(muAudio.duration){$('mdur').textContent=fd(muAudio.duration);const p=(muAudio.currentTime/muAudio.duration)*100;$('pfill').style.width=p+'%';$('pdot').style.left=p+'%';$('mcur').textContent=fd(muAudio.currentTime);}}
+function onMuMeta(){$('mdur').textContent=fd(muAudio.duration);}
+function updPrg(){
+  if(muTracks[mtrk].url)return;
+  const p=(muSimPos/muSimDur)*100;
+  $('pfill').style.width=p+'%';$('pdot').style.left=p+'%';$('mcur').textContent=fd(muSimPos);
+}
+function seekmu(e){const r=$('ptrk').getBoundingClientRect();const p=(e.clientX-r.left)/r.width;if(muTracks[mtrk].url){muAudio.currentTime=p*muAudio.duration;}else{muSimPos=p*muSimDur;updPrg();}}
+function nexttrk(){strk((mtrk+1)%muTracks.length);if(mplay)tplay();}
+function prevtrk(){strk(mtrk>0?mtrk-1:muTracks.length-1);if(mplay)tplay();}
+function fd(s){s=Math.floor(s)||0;return Math.floor(s/60)+':'+f2(s%60);}
+
+/* ── GALLERY ── */
+let galItems=[
+  {type:'emoji',src:'🌅',lbl:'Sunset'},{type:'emoji',src:'🌺',lbl:'Flower'},{type:'emoji',src:'🌴',lbl:'Palm'},
+  {type:'emoji',src:'🏖️',lbl:'Beach'},{type:'emoji',src:'🌃',lbl:'Night'},{type:'emoji',src:'🎆',lbl:'Fireworks'},
+  {type:'emoji',src:'🌊',lbl:'Waves'},{type:'emoji',src:'🌋',lbl:'Volcano'},{type:'emoji',src:'🏔️',lbl:'Mountain'},
+];
+const gbg=['#0038A8','#CE1126','#1a6634','#b45309','#1a1a2e','#6b21a8','#155e75','#7a2020','#3a3a4a'];
+function rgal(){
+  $('ggrid').innerHTML=galItems.map((it,i)=>{
+    if(it.type==='photo')return`<div class="gi" onclick="olb(${i})"><img src="${it.src}" style="width:100%;height:100%;object-fit:cover;"/></div>`;
+    if(it.type==='video')return`<div class="gi" style="background:#111;" onclick="openVidLb('${it.src}')"><div style="font-size:30px;">▶</div></div>`;
+    return`<div class="gi" style="background:${gbg[i%gbg.length]};" onclick="olb(${i})">${it.src}</div>`;
+  }).join('');
+}
+function olb(i){
+  const it=galItems[i];SH($('lbox'));
+  const lb=$('lbimg');
+  if(it.type==='photo'){lb.innerHTML=`<img src="${it.src}" style="max-width:320px;max-height:420px;border-radius:11px;">`;lb.style.fontSize='0';}
+  else{lb.textContent=it.src;lb.style.fontSize='100px';}
+  $('lbcap').textContent=it.lbl;
+}
+function openVidLb(src){$('vpvid').src=src;oA('ap-vp');}
+function clb(){HI($('lbox'));}
+
+/* ── CLOCK ── */
+function swtab(tab,btn){
+  document.querySelectorAll('.clktab button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  $('twc').style.display=tab==='wc'?'block':'none';
+  $('tsw').style.display=tab==='sw'?'flex':'none';
+  $('tcd').style.display=tab==='cd'?'flex':'none';
+}
+// Stopwatch
+let swrun=false,swms=0,swiv=null,swn=0;
+function swtog(){swrun=!swrun;$('swbtn').textContent=swrun?'Stop':'Start';$('swbtn').style.background=swrun?'#CE1126':'#2ea84f';if(swrun)swiv=setInterval(()=>{swms+=10;const cs=Math.floor(swms/10)%100,ss=Math.floor(swms/1000)%60,mm=Math.floor(swms/60000);$('swt').textContent=f2(mm)+':'+f2(ss)+'.'+f2(cs);},10);else clearInterval(swiv);}
+function swrst(){clearInterval(swiv);swrun=false;swms=0;swn=0;$('swbtn').textContent='Start';$('swbtn').style.background='#2ea84f';$('swt').textContent='00:00.00';$('swlaps').innerHTML='';}
+function swlap(){if(!swrun)return;swn++;const el=$('swlaps');el.innerHTML=`<div class="sw-lap" style="display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.07);color:#fff;font-size:12px;font-family:'Share Tech Mono',monospace;"><span>Lap ${swn}</span><span>${$('swt').textContent}</span></div>`+el.innerHTML;}
+// Countdown
+let cdRun=false,cdRem=0,cdTot=0,cdIv=null;
+function cdtog(){
+  if(!cdRun){
+    if(cdRem<=0){const h=parseInt($('cdh').value)||0,m=parseInt($('cdm').value)||0,s=parseInt($('cds2').value)||0;cdTot=h*3600+m*60+s;cdRem=cdTot;if(cdRem<=0)return;}
+    cdRun=true;$('cdbtn').textContent='Pause';$('cdbtn').style.background='#CE1126';$('cdring').style.display='none';
+    cdIv=setInterval(()=>{cdRem--;updCD();if(cdRem<=0){clearInterval(cdIv);cdRun=false;$('cdbtn').textContent='Start';$('cdbtn').style.background='#a855f7';$('cdring').style.display='block';}},1000);
+  }else{clearInterval(cdIv);cdRun=false;$('cdbtn').textContent='Resume';$('cdbtn').style.background='#a855f7';}
+}
+function cdrst(){clearInterval(cdIv);cdRun=false;cdRem=0;$('cdbtn').textContent='Start';$('cdbtn').style.background='#a855f7';$('cdt').textContent='00:00:00';$('cdring').style.display='none';}
+function updCD(){const h=Math.floor(cdRem/3600),m=Math.floor((cdRem%3600)/60),s=cdRem%60;$('cdt').textContent=f2(h)+':'+f2(m)+':'+f2(s);}
+
+/* ── NOTES ── */
+let notes=[
+  {id:0,ti:'PHDroidOS Ideas 💡',bo:'Add more apps, improve animations...',co:'#FCD116',tc:'#1a1a00',da:'Today'},
+  {id:1,ti:'Grocery List 🛒',bo:'Bigas, ulam, mani, softdrinks, itlog...',co:'#fff',tc:'#1a1a2e',da:'Yesterday'},
+  {id:2,ti:'Project Deadlines 📅',bo:'Submit finals on April 15.\nRMA documents by April 10.',co:'#e8f4fd',tc:'#1a1a2e',da:'Apr 2'},
+],enid=-1;
+function rnotes(){$('nlist').innerHTML=notes.map(n=>`<div class="nc" style="background:${n.co};color:${n.tc};" onclick="opnote(${n.id})"><div class="ncti">${n.ti}</div><div class="ncbo">${n.bo.replace(/\n/g,'<br>').substring(0,80)}${n.bo.length>80?'…':''}</div><div class="ncda" style="color:${n.tc};">${n.da}</div></div>`).join('');}
+function opnote(id){enid=id;const n=notes.find(x=>x.id===id);$('neti').value=n.ti;$('nebi').value=n.bo;$('noted').style.background=n.co;$('neti').style.color=n.tc;$('nebi').style.color=n.tc;SH($('noted'));}
+function nnote(){const id=Date.now(),cols=['#FFF9C4','#E8F5E9','#E3F2FD','#FCE4EC','#fff'];notes.unshift({id,ti:'',bo:'',co:cols[Math.floor(Math.random()*cols.length)],tc:'#1a1a2e',da:'Today'});opnote(id);}
+function cned(){const n=notes.find(x=>x.id===enid);if(n){n.ti=$('neti').value.trim()||'Untitled';n.bo=$('nebi').value;n.da='Today';if(!n.ti&&!n.bo)notes=notes.filter(x=>x.id!==enid);}HI($('noted'));rnotes();enid=-1;}
+function delnote(){if(confirm('Delete this note?')){notes=notes.filter(x=>x.id!==enid);HI($('noted'));rnotes();enid=-1;}}
+
+/* ── FILES ── */
+const af=[
+  {n:'RMA_Assessment.docx',s:'2.4 MB',d:'Today',ic:'📄',t:'doc'},
+  {n:'Grades_Q3.xlsx',s:'1.1 MB',d:'Yesterday',ic:'📊',t:'doc'},
+  {n:'Lesson_Plan.pdf',s:'3.2 MB',d:'Apr 3',ic:'📋',t:'doc'},
+  {n:'Screenshot_20260404.png',s:'3.8 MB',d:'Today',ic:'🖼️',t:'img'},
+  {n:'Profile_photo.jpg',s:'2.1 MB',d:'Mar 28',ic:'🖼️',t:'img'},
+  {n:'Wallpaper_PH.jpg',s:'4.5 MB',d:'Mar 15',ic:'🖼️',t:'img'},
+  {n:'Presentation.mp4',s:'42 MB',d:'Apr 1',ic:'🎬',t:'vid'},
+  {n:'Barkada_outing.mp4',s:'88 MB',d:'Feb 20',ic:'🎬',t:'vid'},
+];
+function rfiles(f){const list=f==='all'?af:af.filter(x=>x.t===f);$('flist').innerHTML=list.map(x=>`<div class="frow"><div style="font-size:24px;flex-shrink:0;">${x.ic}</div><div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:600;">${x.n}</div><div style="font-size:10px;color:#aaa;margin-top:1px;">${x.s} · ${x.d}</div></div><div style="color:#ccc;font-size:12px;">›</div></div>`).join('');}
+function ffilt(f,btn){document.querySelectorAll('.ftab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');rfiles(f);}
+
+/* ── STORE ── */
+let storeApps=[
+  {n:'GCash',cat:'finance',ic:'💚',bg:'#00823C',inst:'50M+',rat:4.7,on:true},
+  {n:'Facebook',cat:'social',ic:'📘',bg:'#1877F2',inst:'1B+',rat:4.2,on:true},
+  {n:'TikTok',cat:'social',ic:'🎵',bg:'#010101',inst:'1B+',rat:4.4,on:false},
+  {n:'Grab',cat:'tools',ic:'🚗',bg:'#00B14F',inst:'100M+',rat:4.3,on:false},
+  {n:'Lazada',cat:'tools',ic:'🛒',bg:'#F57224',inst:'100M+',rat:4.1,on:false},
+  {n:'Mobile Legends',cat:'game',ic:'⚔️',bg:'#1a1a2e',inst:'500M+',rat:4.5,on:false},
+  {n:'PUBG Mobile',cat:'game',ic:'🎮',bg:'#F4A900',inst:'100M+',rat:4.3,on:true},
+  {n:'Minecraft',cat:'game',ic:'⛏️',bg:'#7D6B4F',inst:'100M+',rat:4.6,on:false},
+  {n:'Canva',cat:'tools',ic:'🎨',bg:'#00C4CC',inst:'500M+',rat:4.8,on:true},
+  {n:'Spotify',cat:'social',ic:'🎧',bg:'#1DB954',inst:'500M+',rat:4.6,on:false},
+  {n:'Netflix',cat:'social',ic:'🎬',bg:'#E50914',inst:'1B+',rat:4.4,on:false},
+  {n:'DepEd Connect',cat:'tools',ic:'📚',bg:'#0038A8',inst:'5M+',rat:4.2,on:false},
+  {n:'PhilHealth App',cat:'finance',ic:'💊',bg:'#006600',inst:'2M+',rat:3.9,on:false},
+  {n:'BancNet',cat:'finance',ic:'🏦',bg:'#003366',inst:'1M+',rat:3.8,on:false},
+  {n:'Sudoku PH',cat:'game',ic:'🔢',bg:'#6b21a8',inst:'500K+',rat:4.1,on:false},
+];
+let storeFilter='all';
+function rstore(cat){
+  storeFilter=cat;
+  const q=$('storeSearch').value.toLowerCase();
+  const list=storeApps.filter(a=>(cat==='all'||a.cat===cat)&&(!q||a.n.toLowerCase().includes(q)));
+  $('storelist').innerHTML=list.map((a,i)=>`<div class="sapp"><div class="sapp-ico" style="background:${a.bg};">${a.ic}</div><div class="sapp-info"><div class="sapp-name">${a.n}</div><div class="sapp-cat">${a.cat} · ${a.inst} downloads</div><div class="sapp-rating">${'★'.repeat(Math.round(a.rat))}${'☆'.repeat(5-Math.round(a.rat))} ${a.rat}</div></div><button class="instbtn ${a.on?'open':'inst'}" onclick="toggleInst(${storeApps.indexOf(a)})">${a.on?'OPEN':'GET'}</button></div>`).join('');
+}
+function storeTab(cat,btn){document.querySelectorAll('.stab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');rstore(cat);}
+function filterStore(q){rstore(storeFilter);}
+function toggleInst(i){if(!storeApps[i].on){storeApps[i].on=true;rstore(storeFilter);}}
+
+/* ── VIDEO PLAYER ── */
+let vpFiles=[];
+function loadVidFile(){$('vpFileIn').click();}
+function onVpFile(e){
+  const files=Array.from(e.target.files);
+  files.forEach(f=>{vpFiles.push({name:f.name,url:URL.createObjectURL(f)});});
+  if(vpFiles.length>0){playVp(0);}
+  renderVpList();
+}
+function playVp(i){const f=vpFiles[i];$('vpvid').src=f.url;$('vpname').textContent=f.name;$('vpmeta').textContent='Tap play to watch';$('vpvid').play().catch(()=>{});}
+function renderVpList(){$('vpplaylist').innerHTML=vpFiles.map((f,i)=>`<div onclick="playVp(${i})" style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:8px;cursor:pointer;"><span style="font-size:18px;">🎬</span><span style="font-size:12px;color:#ccc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</span></div>`).join('');}
+
+/* ── BROWSER ── */
+function nav(){let u=$('urlin').value.trim();if(!u)return;if(u.startsWith('phdroidos://')){$('brhome').style.display='block';$('brframe').style.display='none';return;}if(!u.startsWith('http'))u='https://'+u;navto(u);}
+function navto(url){$('urlin').value=url;$('brhome').style.display='none';$('brframe').style.display='block';$('brframe').src=url;}
+
+/* ════════════════════════════════════════
+   FORCE RESET — Hold Vol+ AND Power ≥2s
+════════════════════════════════════════ */
+let volHeld=false,pwrHeld=false,forceTimer=null,frRunning=false;
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function checkForce(){
+  if(volHeld&&pwrHeld&&!frRunning){
+    forceTimer=setTimeout(startForceReset,2000);
+  }
+}
+function cancelForce(){clearTimeout(forceTimer);forceTimer=null;}
+
+// Attach to volume+ (first .vbtn) and power button
+document.addEventListener('DOMContentLoaded',()=>{
+  const volBtn=document.querySelectorAll('.vbtn')[0];
+  const pwrBtn=document.querySelector('.pwrbtn');
+
+  volBtn.addEventListener('pointerdown',e=>{e.preventDefault();volHeld=true;checkForce();});
+  volBtn.addEventListener('pointerup',()=>{volHeld=false;cancelForce();});
+  volBtn.addEventListener('pointerleave',()=>{volHeld=false;cancelForce();});
+  volBtn.addEventListener('pointercancel',()=>{volHeld=false;cancelForce();});
+
+  pwrBtn.addEventListener('pointerdown',e=>{e.preventDefault();pwrHeld=true;checkForce();});
+  pwrBtn.addEventListener('pointerup',()=>{pwrHeld=false;cancelForce();});
+  pwrBtn.addEventListener('pointerleave',()=>{pwrHeld=false;cancelForce();});
+  pwrBtn.addEventListener('pointercancel',()=>{pwrHeld=false;cancelForce();});
+});
+
+const updMsgs1=['Checking system integrity...','Downloading packages...','Verifying signatures...','Installing core modules...','Patching kernel...','Updating drivers...','Rebuilding cache...','Almost there...'];
+const updMsgs2=['Finalizing installation...','Applying patches...','Optimizing storage...','Update complete!'];
+
+async function startForceReset(){
+  if(frRunning)return;
+  frRunning=true;
+  volHeld=false;pwrHeld=false;
+
+  // ── STEP 1: FREEZE — glitch effect on screen ──
+  const shell=document.querySelector('.shell');
+  const glitch=$('fr-glitch');
+
+  // Take a snapshot via canvas for glitch layers
+  glitch.innerHTML='';
+  glitch.style.display='block';
+  glitch.style.background='#0e0e1c';
+  glitch.style.overflow='hidden';
+
+  // Create 3 glitch layers with different colors
+  const colors=['rgba(0,255,0,.15)','rgba(255,0,50,.15)','rgba(0,100,255,.15)'];
+  colors.forEach((col,i)=>{
+    const d=document.createElement('div');
+    d.style.cssText=`position:absolute;inset:0;background:${col};animation:glitch${i%2===0?1:2} ${0.08+i*0.03}s steps(1) infinite;z-index:${i};`;
+    glitch.appendChild(d);
+  });
+  // Horizontal scan bar
+  const scan=document.createElement('div');
+  scan.style.cssText='position:absolute;left:0;right:0;height:3px;background:rgba(255,255,255,.35);animation:scanline .4s linear infinite;z-index:5;';
+  glitch.appendChild(scan);
+
+  // ── WINDOWS-STYLE AUDIO FREEZE (BSOD stutter) ──
+  // Classic effect: tiny chunk of audio (~30ms) loops instantly = that iconic "brrrrr" buzz
+  const muA=$('muAudio');
+  const vidEl=$('vpvid');
+  let audioGlitchCtx=null,audioGlitchSrc=null;
+
+  const wasAudioPlaying=muA&&!muA.paused;
+  const wasVidPlaying=vidEl&&!vidEl.paused;
+
+  if(wasAudioPlaying||wasVidPlaying){
+    try{
+      audioGlitchCtx=new(window.AudioContext||window.webkitAudioContext)();
+      const sr=audioGlitchCtx.sampleRate;
+
+      // Windows freeze = ~25-40ms chunk looped = classic "bzzzt" buzz frequency
+      // At 44100hz: 30ms = ~1323 samples → loop freq ≈ 33hz = low buzz
+      const chunkMs=30;
+      const chunkSamples=Math.floor(sr*(chunkMs/1000));
+
+      // Try to capture real audio from the element via MediaElementSource
+      let captured=false;
+      try{
+        const src=audioGlitchCtx.createMediaElementSource(wasAudioPlaying?muA:vidEl);
+        // Record a tiny offline snapshot then loop it
+        // Since MediaElementSource can't be read directly, we do the buzz trick below
+        src.disconnect();
+        captured=false;
+      }catch(e){captured=false;}
+
+      // Generate the "stuck" buzz: take a sawtooth-like waveform at ~80-160hz
+      // This mimics the exact Windows freeze sound — a harsh low buzz
+      const buf=audioGlitchCtx.createBuffer(2,chunkSamples,sr);
+      // Dominant stuck frequency: matches whatever was "playing" — simulate with rich harmonics
+      const baseFreq=55+Math.random()*60; // 55-115hz = Windows-like low harsh buzz
+      for(let ch=0;ch<2;ch++){
+        const d=buf.getChannelData(ch);
+        for(let i=0;i<chunkSamples;i++){
+          const t=i/sr;
+          // Sawtooth + harmonics = harsh, buzzy, like a sound card freezing mid-sample
+          let s=0;
+          s+=0.5 *Math.sin(2*Math.PI*baseFreq*t);      // fundamental
+          s+=0.25*Math.sin(2*Math.PI*baseFreq*2*t);    // 2nd harmonic
+          s+=0.15*Math.sin(2*Math.PI*baseFreq*3*t);    // 3rd
+          s+=0.08*Math.sin(2*Math.PI*baseFreq*4*t);    // 4th
+          s+=0.04*Math.sin(2*Math.PI*baseFreq*6*t);    // 6th — adds grit
+          // Slight DC offset fade at chunk end to avoid click on loop
+          const env=i<64?i/64:i>chunkSamples-64?(chunkSamples-i)/64:1;
+          d[i]=Math.max(-1,Math.min(1,s*env*0.7+(ch===1?0.01:-0.01)));
+        }
+      }
+
+      // Gain: start loud, glitch-stutter the volume
+      const gainNode=audioGlitchCtx.createGain();
+      gainNode.gain.setValueAtTime(0.85,audioGlitchCtx.currentTime);
+
+      // Automate gain to stutter — rapid on/off like hardware freeze
+      const now=audioGlitchCtx.currentTime;
+      for(let i=0;i<28;i++){
+        const t=now+i*0.025;
+        const v=Math.random()<0.85?0.7+Math.random()*0.3:0.1+Math.random()*0.2;
+        gainNode.gain.setValueAtTime(v,t);
+      }
+      // After stutters — fade to silence (audio dies before black screen)
+      gainNode.gain.setValueAtTime(0.6,now+0.6);
+      gainNode.gain.linearRampToValueAtTime(0,now+0.68);
+
+      gainNode.connect(audioGlitchCtx.destination);
+
+      // Loop the buffer — this IS the Windows freeze sound
+      audioGlitchSrc=audioGlitchCtx.createBufferSource();
+      audioGlitchSrc.buffer=buf;
+      audioGlitchSrc.loop=true;
+      audioGlitchSrc.playbackRate.setValueAtTime(1,now);
+      // Tiny playbackRate glitches for extra harshness
+      audioGlitchSrc.playbackRate.setValueAtTime(1.05,now+0.1);
+      audioGlitchSrc.playbackRate.setValueAtTime(0.92,now+0.22);
+      audioGlitchSrc.playbackRate.setValueAtTime(1.08,now+0.38);
+      audioGlitchSrc.playbackRate.setValueAtTime(0.95,now+0.52);
+      audioGlitchSrc.connect(gainNode);
+      audioGlitchSrc.start();
+
+      // Stop after 700ms (glitch screen duration)
+      setTimeout(()=>{
+        try{audioGlitchSrc.stop();}catch(e){}
+        try{audioGlitchCtx.close();}catch(e){}
+        audioGlitchSrc=null;audioGlitchCtx=null;
+      },720);
+
+      // Pause the real audio elements
+      if(wasAudioPlaying)muA.pause();
+      if(wasVidPlaying)vidEl.pause();
+
+    }catch(e){
+      // Fallback: just pause silently
+      if(wasAudioPlaying)muA.pause();
+      if(wasVidPlaying)vidEl.pause();
+    }
+  }
+
+  // Vibrate pattern mimics the audio stutter on mobile
+  if(navigator.vibrate)navigator.vibrate([30,20,30,20,30,20,60,15,60,15,100]);
+
+  await sleep(700); // glitch visible
+
+  // ── STEP 2: BLACK SCREEN — 10 seconds ──
+  glitch.style.display='none';glitch.innerHTML='';
+  const blk=$('fr-black');
+  blk.style.display='block';
+
+  // Hide everything else
+  document.querySelectorAll('.pg,.apg').forEach(el=>el.style.display='none');
+  HI($('pwrmenu'));HI($('volov'));HI($('recov'));
+
+  await sleep(10000);
+
+  // ── STEP 3: BOOT SCREEN — no loading bar ──
+  blk.style.display='none';
+  const b1=$('fr-boot1');
+  SH(b1);
+  await sleep(2500);
+  HI(b1);
+
+  // ── STEP 4: SYSTEM UPDATING — 0% to 89% ──
+  const u1=$('fr-upd1');
+  SH(u1);
+  $('upd1bar').style.width='0%';
+  $('upd1pct').textContent='0%';
+
+  let pct=0;
+  const msgIdx=[0,5,15,28,40,52,65,76];
+  let msgI=0;
+  while(pct<89){
+    await sleep(60+Math.random()*80);
+    pct=Math.min(89,pct+(Math.random()<.3?Math.floor(Math.random()*4)+1:1));
+    $('upd1bar').style.width=pct+'%';
+    $('upd1pct').textContent=pct+'%';
+    // update message at milestones
+    if(msgI<updMsgs1.length&&pct>=msgIdx[msgI]){
+      $('upd1msg').textContent=updMsgs1[msgI];msgI++;
+    }
+  }
+  await sleep(600);
+  HI(u1);
+
+  // ── STEP 5: BLACK SCREEN — 3 seconds ──
+  blk.style.display='block';
+  await sleep(3000);
+  blk.style.display='none';
+
+  // ── STEP 6: BOOT SCREEN — WITH loading bar ──
+  const b2=$('fr-boot2');
+  SH(b2);
+  $('fr-bfill').style.width='0%';
+
+  // Animate bar 0→100%
+  let bw=0;
+  const biv=setInterval(()=>{
+    bw+=2;
+    $('fr-bfill').style.width=Math.min(100,bw)+'%';
+    if(bw>=100)clearInterval(biv);
+  },40);
+  await sleep(2200);
+  HI(b2);
+
+  // ── STEP 7: SYSTEM UPDATING — 90% to 100% ──
+  const u2=$('fr-upd2');
+  SH(u2);
+  $('upd2bar').style.width='90%';
+  $('upd2pct').textContent='90%';
+  $('upd2msg').textContent='Finalizing...';
+
+  let pct2=90;let mi2=0;
+  while(pct2<100){
+    await sleep(150+Math.random()*120);
+    pct2=Math.min(100,pct2+(Math.random()<.4?2:1));
+    $('upd2bar').style.width=pct2+'%';
+    $('upd2pct').textContent=pct2+'%';
+    if(mi2<updMsgs2.length&&pct2>90+mi2*3){$('upd2msg').textContent=updMsgs2[mi2];mi2++;}
+  }
+  $('upd2msg').textContent='✓ Update complete!';
+  await sleep(800);
+  HI(u2);
+
+  // ── STEP 8: LOCK SCREEN ──
+  frRunning=false;
+  $('bfill').style.width='0%'; // reset main boot bar
+  SH($('lock'));
+  if(navigator.vibrate)navigator.vibrate(100);
+}
+</script>
+</body>
+</html>
